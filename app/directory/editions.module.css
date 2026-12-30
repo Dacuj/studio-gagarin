@@ -143,7 +143,7 @@
   --print-width: min(81.5vw, 100vw - var(--rail) - 22px - env(safe-area-inset-right), var(--print-limit, 100vw), max(35rem, var(--post-width) * 1.25),
     .59 * var(--reel-height),
     .8 * (var(--reel-height) - var(--chat-height) - var(--chat-gap) - env(safe-area-inset-bottom) - 1rem));
-  --print-top: max(0px, (var(--reel-height) - env(safe-area-inset-bottom) -
+  --print-top: max(var(--title-room, 0px), (var(--reel-height) - env(safe-area-inset-bottom) -
     var(--print-width) * 1.25 - var(--chat-height) - var(--chat-gap)) / 2);
 }
 @media (min-width: 761px) and (min-height: 541px) {
@@ -433,14 +433,24 @@ a.shopLink {
   pointer-events: none;
   opacity: clamp(0, var(--progress) * 5 - 4, 1);
 }
+.channel > span {
+  display: block;
+  width: fit-content;
+  margin-left: 1.8em;
+  font-size: .9em;
+}
+.channel[data-channel-title="leda"] > span { margin-left: 2.65em; }
+.channel[data-channel-title="nino"] > span { margin-left: 1.15em; }
 @media (max-width: 760px) and (max-aspect-ratio: 3/4) and (min-height: 540px) {
+  .paper[data-view="directory"] { --title-room: 2.25rem; }
   .channel {
     top: calc(.535 * var(--mast-size) + .2rem + var(--bar-height) / 2 + .4rem + var(--print-top) / 2);
     translate: 0 -50%;
-    font-size: clamp(16px, min(5.3vw, var(--print-top) * .64), 26px);
+    font-size: clamp(14px, min(5.3vw, var(--print-top) * .4), 26px);
   }
 }
-@media (max-width: 760px) and (min-aspect-ratio: 3/4), (max-width: 760px) and (max-height: 539px) {
+@media (max-width: 760px) and (min-aspect-ratio: 3/4),
+  (max-width: 760px) and (max-height: 539px) {
   .channel {
     top: calc(.535 * var(--mast-size) + .2rem);
     translate: 0 -50%;
