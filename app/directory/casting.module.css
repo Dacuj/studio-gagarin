@@ -19,14 +19,14 @@
   pointer-events: none;
   user-select: none;
 }
-.split, .pitch {
+.split {
   display: grid;
   grid-template-columns: 1.16fr 1fr;
   gap: var(--seam);
   position: absolute;
   inset: 0;
 }
-.split > span, .pitch > span {
+.split > span {
   position: relative;
   overflow: hidden;
   container-type: size;
@@ -75,47 +75,5 @@
     grid-template-rows: minmax(0, 1fr) min(145cqw, 80cqh);
   }
   .roll { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .split, .pitch { grid-template-columns: 1fr 1fr; }
+  .split { grid-template-columns: 1fr 1fr; }
 }
-
-.pitch > span { display: grid; place-items: center; }
-.pitch b {
-  position: absolute;
-  white-space: nowrap;
-  font: 700 min(42cqh, 22cqw, 123cqw / var(--letters))/.94 Fredoka, "Arial Black", sans-serif;
-  letter-spacing: -.05em;
-  color: #fffa34;
-  paint-order: stroke fill;
-  -webkit-text-stroke: .06em #42073d;
-  text-shadow: .04em .065em #fb1c49, .08em .105em #48052b, .1em .14em .05em #1a081290;
-  transform: translate(-13%, 7%) rotate(-7deg) skew(-12deg);
-}
-.pitch > span + span b {
-  color: #fcfcff;
-  transform: translate(7%, -5%) rotate(4deg) skew(-11deg);
-  text-shadow: .04em .065em #1251ff, .08em .105em #001354, .1em .14em .05em #0309329c;
-}
-.pitch[data-pitch="2"] b {
-  font-family: "Times New Roman", Times, serif;
-  font-style: italic;
-  text-shadow: 0 .025em .03em #151133;
-  -webkit-text-stroke: .035em #151133;
-  color: #ff9ee9;
-  transform: rotate(-3deg);
-}
-.pitch:is([data-pitch="4"], [data-pitch="8"]) b {
-  transform: translateY(36%) skew(-9deg);
-  color: #e7fa25;
-}
-.pitch:is([data-pitch="5"], [data-pitch="9"]) b {
-  transform: translateY(-30%) skew(-9deg);
-  color: #ff81d1;
-}
-.pitch > span b[data-icons] {
-  font: min(36cqh, 19cqw)/1.2 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-  letter-spacing: -.03em;
-  -webkit-text-stroke: 0;
-  text-shadow: 0 .07em .08em #0009;
-  transform: rotate(-5deg);
-}
-.pitch > span + span b[data-icons] { transform: rotate(5deg); }

@@ -73,7 +73,6 @@ export function usePortrait(enabled: boolean) {
     failed = !context;
     accelerate.current = () => {
       if (reduced.matches) return;
-      energize(frame < 0 ? fallback : screen);
       stop();
       const now = performance.now();
       offset = (offset + extra(now)) % turnMs;
@@ -92,16 +91,4 @@ export function usePortrait(enabled: boolean) {
     };
   }, [enabled]);
   return {canvas, accelerate};
-}
-
-function energize(layer: HTMLElement) {
-  // Hue rotation affects the yellow ink while keeping the portrait monochrome.
-  for (const effect of layer.getAnimations()) effect.cancel();
-  layer.animate([
-    {filter: "none"},
-    {filter: "saturate(2) hue-rotate(-48deg) drop-shadow(0 0 2px #ff5ec0)", offset: .16},
-    {filter: "saturate(2) hue-rotate(95deg) drop-shadow(0 0 3px #abff61)", offset: .5},
-    {filter: "saturate(1.5) hue-rotate(0deg) drop-shadow(0 0 1px #e7fa25)", offset: .8},
-    {filter: "none"},
-  ], {duration: boostMs, easing: "ease-out"});
 }

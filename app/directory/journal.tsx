@@ -47,7 +47,7 @@ function Cover({ story, priority, single = false }: {
 
 function Feed() {
   return <ol className={s.feed}>
-    {interviews.map((story, i) => <li key={story.id}>
+    {interviews.map((story, i) => <li key={story.id} data-channel={story.guest}>
       <a href={articlePath(story.section)} aria-label={story.title}>
         <div className={s.listCover}>
           <Cover story={story} priority={i === 0} />

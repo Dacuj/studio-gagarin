@@ -1,38 +1,17 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import { castingPhoto, prints, printPath } from "./contents";
 import { ShirtTitle } from "./shirt-title";
 import s from "./casting.module.css";
 
-// A two-channel commercial. Each line holds across six cuts of the photos.
-const pitches = [
-  ["BUY", "NOW!!!"],
-  ["☎️☎️☎️", "CALL NOW!"],
-  ["our operators", "are crying"],
-  ["😭😭😭", "💸💸💸"],
-  ["BUY", "THE SHIRT"],
-  ["BECOME", "THE AD"],
-  ["👁️👄👁️", "📺📺📺"],
-  ["YOU’RE", "WATCHING"],
-  ["YOURSELF", "SHOP"],
-  ["AGAIN", "AND AGAIN"],
-  ["🤑🤑🤑", "💋💋💋"],
-  ["BYE", "BYE!!!"],
-] as const;
-
 export function Casting() {
-  const [pitch, setPitch] = useState(0);
   const band = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const strip = band.current!;
     const pairs = [...strip.querySelectorAll<HTMLElement>("[data-take]")];
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    let timer = 0, cuts = 0;
+    let timer = 0;
     let active = pairs.length - 1;
     const advance = () => {
-      if (reduce.matches || ++cuts === 6) {
-        cuts = 0;
-        setPitch(n => (n + 1) % pitches.length);
-      }
       for (let step = 1; step < pairs.length; step++) {
         const next = (active + step) % pairs.length;
         const loaded = [...pairs[next].querySelectorAll("img")].every(img => img.complete && img.naturalWidth);
@@ -65,14 +44,6 @@ export function Casting() {
           <span><img src={castingPhoto(item.id)} draggable={false} alt="" /></span>
           <span><img src={castingPhoto(item.id)} draggable={false} alt="" /></span>
         </span>)}
-        <div className={s.pitch} lang="en" data-pitch={pitch}>
-          {pitches[pitch].map((text, i) =>
-            <span key={i}>
-              <b data-icons={/^\p{Extended_Pictographic}/u.test(text) || undefined}
-                style={{"--letters": text.length} as CSSProperties}>{text}</b>
-            </span>
-          )}
-        </div>
       </div>
       <ol className={s.roll}>
         {prints.map(item => <li key={item.id}>

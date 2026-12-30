@@ -19,6 +19,21 @@
 }
 .strip .cover img, .strip .frame img { width: 100%; display: block; object-fit: cover; }
 
+/* Keep Siro's original inks. The same pair follows each conversation from
+   its reel to its preview and transcript, without retinting the masthead. */
+.home [data-reel="leda"], .strip [data-channel="leda"] {
+  --host: #35ffc1;
+  --guest: #ffab4b;
+  --host-face: hue-rotate(195deg) brightness(1.3);
+  --guest-face: hue-rotate(307deg) saturate(1.5);
+}
+.home [data-reel="nino"], .strip [data-channel="nino"] {
+  --host: #ff786d;
+  --guest: #95baff;
+  --host-face: hue-rotate(39deg) saturate(1.15);
+  --guest-face: hue-rotate(169deg) saturate(1.8);
+}
+
 .feed li + li { margin-top: 2.25em; }
 .feed a { display: block; }
 .listCover { width: min(100%, var(--post-width)); position: relative; margin-inline: auto; }

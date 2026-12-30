@@ -1,6 +1,11 @@
 .speaker { white-space: nowrap; }
+.speaker, .player { --portrait: var(--guest-face, hue-rotate(0deg)); }
+[data-speaker="gagarin"] .speaker, .player[data-player="gagarin"] {
+  --portrait: var(--host-face, hue-rotate(0deg));
+}
 .speaker img {
   display: inline-block;
+  filter: var(--portrait);
   vertical-align: -.24em;
   width: 1.36em;
   height: 1.36em;
@@ -20,8 +25,7 @@
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-  color: #effb57;
-  --deep: #434821;
+  color: var(--guest);
 }
 .player {
   display: grid;
@@ -32,21 +36,20 @@
   gap: 5px;
 }
 .player[data-player="gagarin"] {
-  color: #fc6fb8;
-  --deep: #5a1b40;
+  color: var(--host);
 }
 .player img {
   display: block;
   width: 44px;
   height: 44px;
-  filter: drop-shadow(0 1px #23232a) drop-shadow(0 -1px #23232a);
+  filter: var(--portrait) drop-shadow(0 1px #23232a) drop-shadow(0 -1px #23232a);
   image-rendering: pixelated;
 }
 .label {
   height: 9px;
   max-width: 41px;
   width: auto;
-  filter: drop-shadow(1px 1px var(--deep));
+  filter: drop-shadow(1px 1px color-mix(in srgb, currentColor 32%, black));
 }
 .long {
   font: bold .7rem/1 var(--mono);
@@ -87,10 +90,9 @@
     grid-template-columns: 64px minmax(0, 1fr);
     column-gap: clamp(5px, 3cqi, 13px);
     align-items: center;
-    --hue: #dfff32;
-    --tint: #536400;
+    --hue: currentColor;
+    --tint: color-mix(in srgb, currentColor 45%, black);
   }
-  .player[data-player="gagarin"] { --hue: #ff51c9; --tint: #a10070; }
   .label, .long { grid-column: 1; }
   .voice {
     grid-area: 1 / 2 / 3 / 3;
