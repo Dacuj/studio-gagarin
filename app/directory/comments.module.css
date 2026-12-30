@@ -1,0 +1,31 @@
+.live {
+  color: #fff;
+  letter-spacing: -.012em;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000, 0 0 6px #0009;
+}
+
+/* Attach the dialogue to the full-width slide. Only the first line
+   crosses the bottom edge of the print. Keep taps on the artwork. */
+.live {
+  position: absolute;
+  left: var(--chat-inset);
+  top: calc(var(--print-top) + 1.25 * var(--print-width) - 1.4em);
+  width: min(44rem, 50% + var(--print-width) / 2 - var(--print-shift) - var(--chat-inset));
+  max-height: var(--chat-height);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  font: 400 var(--chat-size)/1.28 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  mask-image: linear-gradient(transparent, #000 .27em);
+  opacity: clamp(0, var(--open) * 5 - 4, 1);
+}
+.stack { flex: none; }
+.stack p {
+  padding-top: .24em;
+  overflow-wrap: anywhere;
+}
+.stack b { color: var(--guest); font-weight: 720; }
+.stack [data-speaker="gagarin"] b { color: var(--host); }

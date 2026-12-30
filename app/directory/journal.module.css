@@ -1,0 +1,319 @@
+/* The whole window scrolls under the masthead, including the empty margins. */
+.scroll, .home {
+  --accent: var(--ink);
+  grid-area: 2 / 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  outline: none;
+  padding: clamp(.85rem, 2dvh, 2.5rem) max(var(--edge), env(safe-area-inset-right)) max(4rem, env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+  color: var(--ink);
+  font-size: clamp(.8125rem, .91vw, 1rem);
+  letter-spacing: -.014em;
+  line-height: 1.2;
+}
+.strip {
+  width: min(100%, var(--column));
+  margin-inline: auto;
+  container-type: inline-size;
+}
+.strip .cover img, .strip .frame img { width: 100%; display: block; object-fit: cover; }
+
+.feed li + li { margin-top: 2.25em; }
+.feed a { display: block; }
+.listCover { width: min(100%, var(--post-width)); position: relative; margin-inline: auto; }
+
+/* Snap boxes stay exactly one viewport apart. Only the artwork inside
+   them moves closer together for the small covers on the landing page. */
+.home {
+  overflow: clip;
+  padding: 0;
+  font-size: var(--feed-label);
+  letter-spacing: -.025em;
+  --chat-inset: max(8px, env(safe-area-inset-left));
+  --open: var(--progress, 0);
+  --still: calc(1 - var(--open));
+  --shot: calc(1.25 * var(--post-width));
+  --pitch: calc(var(--shot) + clamp(.75rem, 2dvh, 1.6rem));
+  --lift: calc((var(--pitch) - var(--reel-height)) * var(--still));
+}
+.home h1 {
+  width: var(--post-width);
+  margin: 0 auto;
+  padding-bottom: var(--feed-gap);
+  opacity: clamp(0, 1 - var(--open) * 2.4, 1);
+}
+.reels li {
+  height: var(--reel-height);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  position: relative;
+}
+.window {
+  display: block;
+  width: calc(var(--print-width) * var(--open) + var(--post-width) * var(--still));
+  margin: auto;
+  transform: translate(calc(-1 * var(--print-shift) * var(--open)),
+    calc(var(--slot) * var(--lift) + var(--print-top) * var(--open)));
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  outline-offset: -2px;
+}
+.stage {
+  /* Move the print independently so the portraits and pixel type stay sharp. */
+  backface-visibility: hidden;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.cover {
+  container: photo / size;
+  position: relative;
+  width: min(100%, var(--post-width));
+  margin-inline: auto;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #312827;
+}
+.cover img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.cover .lettering {
+  position: absolute;
+  color: #029af7;
+  margin: 0;
+  font: 465 min(6.6cqi, 10.2cqh)/1.04 Fredoka, "Arial Rounded MT Bold", sans-serif;
+  font-variation-settings: "wdth" 87;
+  letter-spacing: .015em;
+  white-space: nowrap;
+  paint-order: stroke fill;
+  text-shadow: 0 .022em .037em #07153570;
+}
+
+@media (max-width: 430px) {
+  .stage [data-guest="siro"] .topic { bottom: 7%; }
+}
+
+/* Three separate captions across the stack of wet prints. */
+[data-guest="siro"] .lettering { inset: 0; color: #0063ff; }
+[data-guest="siro"] .lettering > span { position: absolute; }
+[data-guest="siro"] .intro {
+  left: 9%;
+  top: 2.2%;
+  font-size: min(6.1cqi, 10.5cqh);
+  color: #004dea;
+  text-shadow: none;
+}
+[data-guest="siro"] .name {
+  left: 45%;
+  top: 54%;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  font-size: min(14cqi, 22cqh);
+  -webkit-text-stroke: .045em #040f5d91;
+  text-shadow: 0 .017em .035em #071535bb;
+}
+[data-guest="siro"] .topic {
+  right: 6%;
+  bottom: 5%;
+  font-size: min(6.6cqi, 10.8cqh);
+  color: #d3f6ff;
+}
+
+[data-guest="leda"] .lettering { inset: 0; color: #0056f0; text-shadow: none; }
+[data-guest="leda"] .lettering > span { position: absolute; }
+[data-guest="leda"] .intro { left: 12%; top: 13%; font-size: 6cqi; }
+[data-guest="leda"] .name {
+  bottom: 24%;
+  right: 12%;
+  font-size: 14.5cqi;
+  color: #ebff30;
+  transform: rotate(2deg);
+  text-shadow: 0 .025em .045em #050510cc;
+}
+[data-guest="leda"] .topic { left: 12%; bottom: 10.5%; font-size: 6.4cqi; }
+
+/* Set the repeated name beside the portraits. */
+[data-guest="nino"] .lettering {
+  top: 52%;
+  left: 6%;
+  transform: translateY(-50%);
+  color: #0075ff;
+  font-size: min(9.5cqi, 10.3cqh);
+  line-height: 1.07;
+  text-shadow: 0 .012em .032em #061326b3;
+}
+[data-guest="nino"] .lettering > span { display: block; }
+[data-guest="nino"] :is(.intro,.topic) {
+  font-size: min(4.5cqi, 9.2cqh);
+  color: white;
+  -webkit-text-stroke: .08em #132735af;
+  text-shadow: 0 .03em .1em #081121;
+}
+[data-guest="nino"] .name {
+  margin-block: .32em;
+  -webkit-text-stroke: .045em #07354960;
+}
+[data-guest="nino"] .intro { transform: translate(-3%, -2.35em); }
+[data-guest="nino"] .topic { transform: translate(76%, 2.9em); }
+[data-guest="nino"] .name > span { display: block; width: max-content; }
+[data-guest="nino"] .name > span:nth-child(2) { transform: translateX(23%) rotate(3deg); }
+[data-guest="nino"] .name > span:nth-child(3) { transform: translateX(-5%); }
+[data-guest="nino"] .name > span:nth-child(4) { transform: translateX(8%); }
+[data-guest="nino"] .name > span:nth-child(5) { transform: translateX(21%); }
+@media (hover: hover) {
+  .feed a:is(:hover,:focus-visible) .intro {
+    text-decoration: underline;
+    text-decoration-thickness: .045em;
+    text-underline-offset: .065em;
+  }
+}
+@media (prefers-contrast: more) {
+  .cover .lettering > span { color: white; background: #141733; text-shadow: none; }
+}
+
+.line {
+  font-size: clamp(.92rem, 3.65cqi, 1.13rem);
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.line p[lang="it"] { position: relative; }
+.line b img {
+  position: absolute;
+  right: calc(100% + .4em);
+  top: 0;
+  margin: 0;
+  width: 1.25em;
+  height: 1.25em;
+}
+.line b { color: var(--guest); font-weight: 750; }
+.line[data-speaker="gagarin"] b { color: var(--host); }
+.line[data-other] b { color: #35ffc1; }
+.line p[lang="en"] {
+  margin-top: .11em;
+  font-size: .92em;
+  color: var(--translation);
+}
+.exchange { margin-top: .85em; }
+.exchange .line + .line { margin-top: .62em; }
+
+/* Keep the paper and the dialogue separate. The cover carries the title. */
+.stream {
+  --pause: clamp(1.7rem, 8cqi, 3rem);
+  margin-top: var(--pause);
+}
+.stream [data-turn] + [data-turn] { margin-top: clamp(1.3rem, 6.4cqi, 2.2rem); }
+.stream .exchange { margin: 0; }
+.stream .line {
+  font-size: clamp(1rem, 3.65cqi, 1.13rem);
+  line-height: 1.31;
+  letter-spacing: -.012em;
+  text-wrap: pretty;
+}
+.stream .line p[lang="en"] {
+  margin-top: .18em;
+  line-height: 1.3;
+  color: #bcbccc;
+}
+.stream .line + .line { margin-top: .78em; }
+.frame {
+  position: relative;
+  margin: var(--pause) 0 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+.frame img { display: block; width: 100%; }
+.frame[data-format="flash"] img { aspect-ratio: 4 / 5; object-position: 50% 62%; }
+.frame[data-format="screen"] img { aspect-ratio: 6 / 5; }
+.frame[data-format="aisle"] img { aspect-ratio: 1080 / 721; }
+.frame[data-format="film"] img { aspect-ratio: 1080 / 539; }
+
+/* Use the edges of the real sleeve, keeping the print and flash on separate layers. */
+.frame[data-format="paper"] {
+  aspect-ratio: 4 / 5;
+  background: #272325 url("/media/conversations/leda-print.webp") center / cover no-repeat;
+  --cut: polygon(1% 0, 100% 2.2%, 99.7% 100%, 0 97.7%);
+}
+.frame[data-format="paper"] img,
+.frame[data-format="paper"]::after {
+  position: absolute;
+  left: 7.35%;
+  top: 18.9%;
+  width: 81.2%;
+  height: 66.9%;
+  clip-path: var(--cut);
+}
+.frame[data-format="paper"] img {
+  filter: grayscale(1) contrast(.94) brightness(1.08);
+}
+.frame[data-format="paper"]::after {
+  content: "";
+  background:
+    linear-gradient(172deg, #dae7f517 17%, transparent 36%),
+    radial-gradient(ellipse 66% 8% at 91% 24%, #e1edf257, #ebf7ff15 54%, transparent 98%),
+    radial-gradient(ellipse at 10% 12%, #cbd9ee39, transparent 53%),
+    #667ea111;
+  mix-blend-mode: screen;
+}
+[data-channel="nino"] .frame[data-format="paper"] {
+  width: 89%;
+  margin-inline: auto;
+  transform: rotate(-1.3deg);
+}
+@container (width < 400px) {
+  .line { font-size: clamp(.85rem, 4.12cqi, .94rem); }
+}
+@media (max-width: 760px) {
+  .scroll {
+    padding-inline: max(2rem, var(--edge), env(safe-area-inset-left) + 1.65rem) max(22px, var(--edge), env(safe-area-inset-right));
+  }
+}
+@media (prefers-contrast: more) {
+  .stream .line p[lang="en"], .line p[lang="en"] { color: #fff; }
+}
+.next {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  padding-top: 1em;
+}
+.next a {
+  text-decoration: underline;
+  text-underline-offset: .14em;
+  padding-block: .9em;
+}
+.next a:first-child { flex: none; }
+.next a:last-child { text-align: right; text-wrap: balance; }
+@media (hover: hover) {
+  .next a:hover { color: var(--translation); }
+}
+@media (max-width: 620px) {
+  .scroll { font-size: clamp(.84rem, 3.55vw, .95rem); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .strip { animation: develop .26s .12s ease backwards; }
+  @keyframes develop { from { opacity: 0; } }
+}
+
+/* Same artwork and type coordinates as the article and landing cover. */
+.stage .cover { width: 100%; }
+.stage .cover img {
+  display: block;
+  width: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .window:is(:hover, :focus-visible) .intro {
+    text-decoration: underline;
+    text-decoration-thickness: .045em;
+    text-underline-offset: .065em;
+  }
+}
+@media (max-height: 540px) {
+  .home { --pitch: calc(var(--shot) + .55rem); }
+}

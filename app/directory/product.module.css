@@ -1,0 +1,97 @@
+.product {
+  grid-area: 2 / 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden auto;
+  container-type: size;
+  overscroll-behavior: contain;
+  outline: none;
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: minmax(0, .54fr) minmax(0, .46fr);
+  grid-template-areas: "casting text" "worn text" "links links";
+  align-content: start;
+  justify-items: start;
+  column-gap: clamp(24px, 4vw, 88px);
+  row-gap: clamp(1.5rem, 4dvh, 3rem);
+  padding-block: 1.8dvh .5rem;
+}
+.screen, .worn {
+  margin: 0;
+  width: min(100%, 56dvh, 39rem);
+  justify-self: end;
+}
+.screen { grid-area: casting; }
+.worn { grid-area: worn; }
+.product img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+@media (min-aspect-ratio: 19/20) and (min-height: 491px) {
+  .worn img {
+    max-height: calc(100cqh - 5dvh - 4.5rem);
+    object-fit: contain;
+    object-position: right;
+  }
+}
+.details {
+  grid-area: text;
+  position: sticky;
+  top: 24dvh;
+  align-self: start;
+  display: grid;
+  gap: clamp(.85rem, 3dvh, 2rem);
+  width: min(100%, 33rem);
+}
+.details h1 {
+  font: 480 clamp(1.6rem,min(5.2vw,8dvh),5.5rem)/.87 Fredoka, "Arial Rounded MT Bold", sans-serif;
+  font-variation-settings: "wdth" 87;
+  max-width: 10em;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+  color: var(--guest);
+}
+.details h1[data-number="01"] { color: #51b7ff; }
+.details h1[data-number="03"] { color: var(--host); }
+.details h1[data-number="04"] { color: #deffff; }
+.legend { font-size: clamp(.94rem, 1.09vw, 1.14rem); line-height: 1.28; letter-spacing: -.012em; }
+.legend b { color: var(--host); }
+.legend p + p { margin-top: .13em; }
+.legend p + p b { color: var(--guest); }
+.sequence {
+  grid-area: links;
+  justify-self: stretch;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: .9em/1.1 var(--mono);
+}
+.sequence a { display: grid; align-items: center; min-height: 44px; }
+.sequence a:hover { color: var(--guest); }
+@media (max-aspect-ratio: 19/20), (max-width: 640px) and (orientation: portrait) {
+  .product {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "casting" "text" "worn" "links";
+    justify-items: center;
+    row-gap: clamp(1.35rem, 3.25dvh, 2.25rem);
+    padding-block: 2.5dvh 1.2rem;
+  }
+  .screen, .worn, .details, .sequence {
+    justify-self: center;
+    width: min(94%, 51dvh, 32rem);
+  }
+  .details { position: static; gap: .95rem; padding-block: .4rem .8rem; }
+  .details h1 { font-size: clamp(1.6rem, 8.6vw, 2.75rem); max-width: none; line-height: .96; }
+  .legend { line-height: 1.38; }
+  .legend p + p { margin-top: .32rem; }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  .details { top: 10dvh; gap: .6rem; }
+  .legend { font-size: .85rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .screen img { animation: develop .19s ease-out both; }
+  @keyframes develop { from { opacity: .3; } }
+}

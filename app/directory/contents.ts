@@ -1,0 +1,152 @@
+// Dialoghi di prova. Ogni battuta contiene voce, originale e traduzione.
+const opening = ["gagarin", "chi sei? come spiegheresti quello che fai a una persona che non ti conosce?", "who are you? how would you explain what you do to someone who’s never met you?"] as const;
+const conversations = [
+  {
+    id: "01", section: "corpo", guest: "siro", topic: "laughing",
+    printAlt: "Piccole stampe in bianco e nero di una donna seduta, sovrapposte in una vaschetta rossa.",
+    photos: [
+      "Una chitarra elettrica contro il divano, un cavo lungo fino alla porta e i dischi sul fondo.",
+      "Vista dal soffitto della sala prove, con la band in cerchio fra cavi e pedali.",
+      "Un chitarrista in pantaloni bianchi con una scarpa sul parquet.",
+      "Una risata dal pavimento della sala prove, fra le chitarre.",
+      "Sul divano, a testa in giù, con un violino sul petto. Fotografia in bianco e nero.",
+    ],
+    lines: [
+      opening,
+      ["siro", "sono siro. suono la chitarra. a fine prova mi mandano a casa con le registrazioni e io salvo pure i pezzi in cui parliamo.", "i’m siro. i play guitar. after rehearsal i take the recordings home and keep the bits where we’re talking, too."],
+      ["gagarin", "di chi è la tua risata?", "whose laugh is that?"],
+      ["siro", "di mia madre. alla fine tossisce due volte.", "my mum’s. she coughs twice at the end."],
+      ["gagarin", "pure tu?", "you too?"],
+      ["siro", "sì. e non ho mai fumato.", "yeah. and i’ve never smoked."],
+      ["gagarin", "quando te ne sei accorto?", "when did you notice?"],
+      ["siro", "ho lasciato acceso il microfono dopo le prove. sembrava fosse venuta a prendermi.", "i left the mic on after rehearsal. it sounded like she’d come to pick me up."],
+      ["gagarin", "che c’era da ridere?", "what was so funny?"],
+      ["siro", "c’era un fischio e avevamo staccato tutto, pure il frigo. stavamo lì zitti zitti e a un certo punto abbiamo capito che era il naso del bassista.", "there was this whistling noise. we’d unplugged everything, even the fridge. we sat there in dead silence till we realised it was the bass player’s nose."],
+      ["gagarin", "si sente sul nastro?", "can you hear it on the tape?"],
+      ["siro", "aspetta, ti metto le cuffie. qua si tappa una narice. senti che cambia nota?", "hang on, put these on. this is where he blocks one nostril. can you hear the pitch change?"],
+      ["gagarin", "e questa è già tua madre?", "and is that your mum coming in?"],
+      ["siro", "no, sono io. vedi che cazzo di effetto fa? a tavola se comincia lei le vado dietro uguale, col tempo giusto, come un cretino.", "no, that’s me. see how fucking weird it is? if she starts at dinner i come in right behind her, doing the exact same laugh, bang on time, like an idiot."],
+      ["gagarin", "lei che dice?", "what does she say?"],
+      ["siro", "si incazza. crede che la prenda per il culo.", "she gets pissed off. she thinks i’m taking the piss."],
+      ["gagarin", "un po’ la prendi per il culo?", "are you taking the piss a little bit?"],
+      ["siro", "un po’ sì. la seconda tosse a volte la devo fare io perché lei si ferma a bere.", "a bit, yeah. sometimes i have to do the second cough for her because she stops for a drink."],
+      ["gagarin", "il basso poi l’avete inciso?", "did you get the bass down in the end?"],
+      ["siro", "sì. ma questo è il pezzo che mi chiedono di mandare.", "yeah. this is the bit everyone asks me to send them though."],
+    ],
+  },
+  {
+    id: "02", section: "città", guest: "leda", topic: "a lost cinema",
+    printAlt: "Ritratto in bianco e nero di una donna su una sedia. La luce si riflette sulla carta lucida appoggiata al tavolo.",
+    photos: [
+      "Una figura vestita di giallo attraversa il mercato, mossa sulla pellicola.",
+      "Un carrello della spesa sul ciglio della strada.",
+      "Il corridoio di un vecchio cinema, visto dall’ultima fila in bianco e nero.",
+      "Un corridoio del supermercato sotto i neon, visto dalla stessa prospettiva.",
+      "Una figura davanti ai banchi frigo. Fotografia in bianco e nero.",
+    ],
+    lines: [
+      opening,
+      ["leda", "sono leda, monto trailer. mi dai un film di due ore e io devo farti venire voglia di vederlo in un minuto e mezzo.", "i’m leda. i cut trailers. you give me a two-hour film and i get ninety seconds to make you want to see it."],
+      ["gagarin", "che c’è adesso al posto del tuo cinema?", "what’s there now where your cinema used to be?"],
+      ["leda", "un discount. hanno lasciato il pavimento in pendenza.", "a discount supermarket. the floor still slopes."],
+      ["gagarin", "quanto?", "how steep?"],
+      ["leda", "molli il carrello e va da solo verso lo schermo.", "let go of your trolley and it rolls down to the screen."],
+      ["gagarin", "c’è ancora lo schermo?", "is the screen still there?"],
+      ["leda", "no, lo chiamo così. mi viene da parlare piano anche alla cassa.", "no, i just call it that. i still find myself whispering at the checkout."],
+      ["gagarin", "quanto costava entrare?", "how much was a ticket?"],
+      ["leda", "io entravo gratis l’ultimo quarto d’ora. mia sorella staccava i biglietti e dovevo aspettarla per tornare a casa in motorino.", "i got in free for the last fifteen minutes. my sister took tickets and i had to wait for her to give me a lift home on the scooter."],
+      ["gagarin", "quindi conosci solo i finali?", "so you only know the endings?"],
+      ["leda", "di un sacco di film, sì. c’è un tizio che corre in mutande sulla neve. l’ho visto arrivare in fondo a una strada almeno sette volte. mai saputo da chi scappava.", "loads of them, yeah. there’s this bloke running through the snow in his pants. i’ve seen him get to the end of the road at least seven times. never found out who he was running from."],
+      ["gagarin", "tu dove ti sedevi?", "where did you sit?"],
+      ["leda", "fila g, posto nove. adesso ci sono i piselli surgelati.", "row g, seat nine. that’s where they keep the frozen peas."],
+      ["gagarin", "come hai fatto a ritrovare il nove?", "how did you find seat nine again?"],
+      ["leda", "per terra ci sono quattro buchi per ogni poltrona, tappati con una roba rosa. mi sono messa in ginocchio a contarli. un ragazzo del discount mi ha chiesto se avevo perso qualcosa.", "there are four holes in the floor for each seat, filled in with this pink stuff. i got down on my knees to count them. one of the lads who works there asked if i’d lost something."],
+      ["gagarin", "e tu?", "what did you say?"],
+      ["leda", "un orecchino. non so perché. si è messo a cercarlo pure lui.", "an earring. no idea why. he got down and started looking for it too."],
+      ["gagarin", "ci sei più tornata?", "have you been back since?"],
+      ["leda", "sì, il giorno dopo. volevo dirgli che l’avevo trovato.", "yeah, the next day. i wanted to tell him i’d found it."],
+    ],
+  },
+  {
+    id: "03", section: "macchina", guest: "nino", topic: "an empty room",
+    printAlt: "Il ritratto in bianco e nero è aperto in Anteprima. Si vedono i bordi dello schermo e il Dock.",
+    photos: [
+      "Una persona in controluce sul davanzale di una finestra aperta.",
+      "Un’audiocassetta da sessanta minuti tra le foglie.",
+      "Due fotogrammi di un interno accostati sulla striscia di pellicola.",
+      "Un letto disfatto sotto le tende illuminate dal sole.",
+      "Un volto mosso in bianco e nero, quasi cancellato dalla luce.",
+    ],
+    lines: [
+      opening,
+      ["nino", "sono nino. registro rumori per i film. ieri mi hanno chiesto come suona una cucina alle cinque di mattina.", "i’m nino. i record sounds for films. yesterday someone asked me what a kitchen sounds like at five in the morning."],
+      ["gagarin", "come si chiama il file che non apri da anni?", "what’s the name of the file you haven’t opened in years?"],
+      ["nino", "silenzio.wav. un giga e mezzo.", "silenzio.wav. a gig and a half."],
+      ["gagarin", "di cosa?", "of what?"],
+      ["nino", "due ore di camera mia senza di me.", "two hours of my room without me in it."],
+      ["gagarin", "a che ti servivano due ore?", "what did you need two hours for?"],
+      ["nino", "mi ero comprato un registratore usato. il tipo mi aveva giurato che le pile duravano due ore. avevo ancora il suo numero sul retro dello scontrino.", "i’d bought a second-hand recorder. the guy swore the batteries would last two hours. i still had his number on the back of the receipt."],
+      ["gagarin", "tu dov’eri?", "where were you?"],
+      ["nino", "giù in strada. da sotto vedevo il puntino rosso del registratore.", "out on the street. i could see the little red light on the recorder from down there."],
+      ["gagarin", "due ore col naso all’insù?", "you stood there looking up for two hours?"],
+      ["nino", "no, mi sono fatto tagliare i capelli di fronte. allo specchio vedevo la finestra. quando lui mi piegava la testa in avanti perdevo il punto e mi toccava ricominciare a contare i piani.", "no, i got a haircut across the street. i could see the window in the mirror. every time he tipped my head forward i lost my place and had to count the floors all over again."],
+      ["gagarin", "l’hai mai ascoltato?", "ever listened to it?"],
+      ["nino", "fino al minuto otto. poi qualcuno si schiarisce la voce.", "i got eight minutes in. then somebody clears their throat."],
+      ["gagarin", "abitavi da solo?", "did you live alone?"],
+      ["nino", "sì, però sentivo il vicino che si lavava i denti. si fermava per sputare e in quel momento lo spazzolino elettrico faceva un giro a vuoto, più acuto.", "yeah, but i could hear the bloke next door brushing his teeth. he’d stop to spit and the electric toothbrush would spin free for a second. the pitch went up."],
+      ["gagarin", "sarà stato lui?", "could it have been him?"],
+      ["nino", "può essere. mi ha fatto impressione che fosse così vicino al microfono. avevo le cuffie, me le sono tolte.", "could’ve been. what freaked me out was how close he was to the mic. i had headphones on. i took them off."],
+      ["gagarin", "tu ti senti overwhelmed?", "do you ever feel overwhelmed?"],
+      ["nino", "quando cerco di sentire tutto insieme, sì. allora scelgo un rumore e gli vado dietro.", "when i try to hear everything at once, yeah. so i pick one sound and follow it."],
+      ["gagarin", "lo apriamo?", "shall we open it?"],
+      ["nino", "sì. però fai uscire il suono dalle casse e siediti qua, dalla mia parte.", "yeah. play it through the speakers though. and come sit over here on my side."],
+    ],
+  },
+] as const;
+
+export const interviews = conversations.map(story => ({
+  ...story,
+  speakers: [...new Set(story.lines.map(([name]) => name).filter(name => name !== "gagarin"))],
+  title: `conversation with ${story.guest} about ${story.topic}`,
+}));
+export type Interview = (typeof interviews)[number];
+export const articlePath = (section: string) => `/interviste/${section.replace("à", "a")}/`;
+
+export const prints = [
+  {
+    id: "01", slug: "help-a-junkie", name: "help a junkie", split: ["help a", "junkie"],
+    wornSize: [1080, 1456],
+    worn: "La stampa nera sulla maglia rossa, sotto il rosario, al tramonto.",
+    casting: "Due persone con la stessa maglia écru. Le loro mani si fondono sotto il flash.",
+    cut: "jersey écru, orlo a brandelli, rammendi rossi",
+    ink: "nero", width: 23,
+  },
+  {
+    id: "02", slug: "kind-hearted-degenerate", name: "kind-hearted degenerate", split: ["kind-hearted", "degenerate"],
+    wornSize: [1454, 1082],
+    worn: "La stampa avorio sulla maglia verde, dietro al filo delle cuffie.",
+    casting: "Una persona in canotta nera sorride. Una mano spunta fra i due volti.",
+    cut: "smanicato carbone, taglio obliquo, fianco aperto",
+    ink: "avorio", width: 25,
+  },
+  {
+    id: "03", slug: "i-love-books", name: "i love books", split: ["i love", "books"],
+    wornSize: [969, 1624],
+    worn: "Il cuore bordeaux sulla maglia color crema con le maniche blu a stelle.",
+    casting: "Maglia bianca col cuore bordeaux. Le dita si intrecciano davanti all’obiettivo.",
+    cut: "maglia corta, costine bordeaux, piccoli fori",
+    ink: "bordeaux", width: 21,
+  },
+  {
+    id: "04", slug: "i-feel-fine", name: "i feel fine", split: ["i feel", "fine"],
+    wornSize: [1122, 1402],
+    worn: "La scritta nera sulla maglia arancione al porto.",
+    casting: "Una persona sorridente in maglia ruggine nella cucina. Una mano rimane sospesa accanto alla maglia.",
+    cut: "jersey ruggine, collo largo, strappo laterale",
+    ink: "nero", width: 24,
+  },
+] as const;
+
+export type PrintSlug = (typeof prints)[number]["slug"];
+export const printPath = (slug: PrintSlug) => `/shop/${slug}/`;
+export const castingPhoto = (id: string) => `/media/shop/casting/${id}.webp`;

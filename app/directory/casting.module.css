@@ -1,0 +1,79 @@
+.casting {
+  grid-area: 2 / 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  --seam: clamp(2px, .19vw, 4px);
+}
+.board {
+  width: min(100cqw, 205cqh);
+  height: min(100cqh, 67cqw);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) min(35cqw, 70cqh);
+  gap: var(--seam);
+}
+.band {
+  position: relative;
+  background: black;
+  pointer-events: none;
+  user-select: none;
+}
+.split {
+  display: grid;
+  grid-template-columns: 1.16fr 1fr;
+  gap: var(--seam);
+  position: absolute;
+  inset: 0;
+}
+.split > span {
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+}
+.split img {
+  position: absolute;
+  width: max(var(--zoom, 205cqw), 225cqh);
+  height: auto;
+  left: 50%;
+  top: 50%;
+  transform: translate(calc(-1 * var(--x)),calc(-1 * var(--y)));
+  filter: contrast(1.09) saturate(1.1);
+}
+.split > span:nth-child(2) img { --x: var(--hand-x); --y: var(--hand-y); --zoom: var(--hand-zoom); }
+.split[data-take="01"] { --x: 36%; --y: 23%; --hand-x: 42%; --hand-y: 73%; --hand-zoom: 285cqw; }
+.split[data-take="02"] { --x: 73%; --y: 31%; --hand-x: 52%; --hand-y: 33%; --hand-zoom: 325cqw; }
+.split[data-take="03"] { --x: 52%; --y: 30%; --hand-x: 14%; --hand-y: 34%; --hand-zoom: 360cqw; }
+.split[data-take="04"] { --x: 58%; --y: 11.6%; --zoom: max(360cqw, 350cqh); --hand-x: 39.5%; --hand-y: 40%; --hand-zoom: 320cqw; }
+.split { visibility: hidden; }
+.split[data-current] { visibility: visible; }
+.roll {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--seam);
+}
+.roll a, .roll figure, .roll img {
+  display: block;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+.roll figure { position: relative; container-type: size; overflow: hidden; }
+.roll img { object-fit: cover; object-position: 50% 45%; }
+.roll [data-take="02"] img { object-position: 31% 50%; }
+.roll [data-take="04"] img { object-position: 56% 24%; }
+.roll a:focus-visible { outline: 2px solid var(--guest); outline-offset: -2px; position: relative; z-index: 1; }
+@media (hover: hover) {
+  .roll a:hover figcaption { text-decoration: underline; text-underline-offset: .1em; text-decoration-thickness: .045em; }
+}
+@container (aspect-ratio < 1.22) {
+  .board {
+    width: min(100cqw, 65cqh);
+    height: min(100cqh, 194cqw);
+    grid-template-rows: minmax(0, 1fr) min(145cqw, 80cqh);
+  }
+  .roll { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split { grid-template-columns: 1fr 1fr; }
+}

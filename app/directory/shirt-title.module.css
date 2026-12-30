@@ -1,0 +1,37 @@
+.title[data-shirt] {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  margin: 0;
+  white-space: nowrap;
+  font: 475 min(11.5cqi, 9.7cqb)/.96 Fredoka, "Arial Rounded MT Bold", sans-serif;
+  font-variation-settings: "wdth" 90;
+  letter-spacing: -.025em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .055em #07102599;
+  text-shadow: 0 .025em .055em #0d0618bc;
+}
+.title[data-shirt="01"] { bottom: 7%; right: 7%; color: #51b7ff; transform: rotate(-2deg); }
+.title[data-shirt="02"] {
+  top: 4.5%;
+  left: 6%;
+  font-size: min(8.7cqi, 7.2cqb);
+  color: #121214;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+.title[data-shirt="02"] span {
+  display: block;
+  background: var(--guest);
+  width: max-content;
+  padding: .02em .18em .11em;
+  border-radius: .13em;
+}
+.title[data-shirt="02"] span + span { margin-top: -.05em; }
+.title[data-shirt="03"] { left: 8%; bottom: 7%; color: #ff65db; transform: rotate(2deg); }
+.title[data-shirt="04"] { left: 6%; bottom: 8%; color: #deffff; }
+.title[data-shirt="04"] span { display: block; }
+.title[data-shirt="04"] span + span { margin-left: .8em; }
+@media (prefers-contrast: more) {
+  .title[data-shirt] span { color: white; background: #141733; box-shadow: none; }
+}

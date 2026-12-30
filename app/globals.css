@@ -1,0 +1,52 @@
+@font-face {
+  font-family: Fredoka;
+  src: url("/fonts/Fredoka-Variable.ttf") format("truetype");
+  font-weight: 300 700;
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  color-scheme: only light;
+  --accent: #e1f429;
+  --paper: #faf9f6;
+  --ink: #1b2045;
+  --secondary: #a3a3a3;
+}
+/* The page, its safe areas and the browser tint use the same paper. */
+html:has(.directory[data-palette]) {
+  color-scheme: dark;
+  --paper: #08080b;
+  --ink: #f7f7fb;
+  --host: #ff60d2;
+  --guest: #e7fa25;
+  --translation: #d3d4e5;
+}
+html:has(#story) { --surface: #000; color-scheme: dark; }
+html, body { background-color: var(--surface, var(--paper)); color: #f5f5f5; height: 100%; }
+/* Keep real, opaque edge elements mounted across the transition. Mobile
+   Safari can extend their colors behind its own floating controls. */
+.edge { display: none; }
+@supports (-webkit-touch-callout: none) {
+  .edge {
+    display: block;
+    background-color: var(--surface, var(--paper));
+    position: fixed;
+    z-index: 110;
+    left: 0;
+    right: 0;
+    height: 14px;
+    pointer-events: none;
+  }
+  .edge-top { top: -8px; }
+  .edge-bottom { bottom: -8px; }
+}
+body { margin: 0; font: 400 1rem/1.26 "Helvetica Neue",Helvetica,Arial,sans-serif; }
+a { color: inherit; text-decoration: none; }
+:where(a, button):focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+::selection { color: #000; background: var(--accent); }
+html, body { overflow: hidden; overscroll-behavior: none; }
+@media (prefers-contrast: more) {
+  html { --secondary: #fff; --accent: #f2ff7a; }
+}

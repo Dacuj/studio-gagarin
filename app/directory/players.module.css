@@ -1,0 +1,158 @@
+.speaker { white-space: nowrap; }
+.speaker img {
+  display: inline-block;
+  vertical-align: -.24em;
+  width: 1.36em;
+  height: 1.36em;
+  margin-right: .26em;
+  image-rendering: pixelated;
+}
+.players {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + var(--player-gap, 4px));
+  transform: translateY(-50%);
+  display: grid;
+  width: var(--rail);
+  justify-items: center;
+  gap: clamp(14px, 3.4dvh, 30px);
+  opacity: clamp(0, var(--open) * 5 - 4, 1);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  color: #effb57;
+  --deep: #434821;
+}
+.player {
+  display: grid;
+  justify-items: center;
+  grid-template-columns: min(64px, 100%);
+  justify-content: start;
+  width: 100%;
+  gap: 5px;
+}
+.player[data-player="gagarin"] {
+  color: #fc6fb8;
+  --deep: #5a1b40;
+}
+.player img {
+  display: block;
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 1px #23232a) drop-shadow(0 -1px #23232a);
+  image-rendering: pixelated;
+}
+.label {
+  height: 9px;
+  max-width: 41px;
+  width: auto;
+  filter: drop-shadow(1px 1px var(--deep));
+}
+.long {
+  font: bold .7rem/1 var(--mono);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 761px) and (min-height: 541px) {
+  .players {
+    --player-gap: clamp(16px, 2.2vw, 36px);
+    --reserve: calc(var(--edge) + 60px);
+    width: clamp(64px, 50vw - 50% - var(--player-gap) - var(--reserve), 368px);
+    container: voices / inline-size;
+  }
+  @media (max-width: 1120px), (max-aspect-ratio: 5/4) {
+    .players { --reserve: max(var(--edge), env(safe-area-inset-right)); }
+  }
+  .player img { width: 52px; height: 52px; }
+  .label { max-width: 60px; height: 11px; }
+}
+
+@media (max-width: 760px), (max-height: 540px) {
+  :global([data-home-feed]) .players {
+    --player-gap: max(3px, min(18px, (50vw - 50% - var(--rail) + var(--open) * var(--print-shift)) / 2));
+  }
+}
+@media (max-height: 500px) {
+  .players { gap: 12px; }
+  .player img { width: 32px; height: 32px; }
+  .player { gap: 4px; }
+}
+
+.voice { display: none; }
+
+/* Two last lines, one per voice. Only expand into actual unused margin.
+   Leave the names and sprites alone when the text cannot fit. */
+@container voices (min-width: 276px) {
+  .player {
+    grid-template-columns: 64px minmax(0, 1fr);
+    column-gap: clamp(5px, 3cqi, 13px);
+    align-items: center;
+    --hue: #dfff32;
+    --tint: #536400;
+  }
+  .player[data-player="gagarin"] { --hue: #ff51c9; --tint: #a10070; }
+  .label, .long { grid-column: 1; }
+  .voice {
+    grid-area: 1 / 2 / 3 / 3;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    position: relative;
+    isolation: isolate;
+    color: #fffeff;
+    font: 600 clamp(13px, 4.55cqi, 16px)/1.25 "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+    letter-spacing: 0;
+    --tip: .72em;
+    min-height: 2.22em;
+    padding: .3em 1em;
+    text-shadow: 0 1px 2px #000b;
+    filter: drop-shadow(0 1px 3px #0009);
+    opacity: .78;
+  }
+  .voice::before, .voice::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    clip-path: polygon(0 50%, var(--tip) 0, calc(100% - var(--tip)) 0, 100% 50%,
+      calc(100% - var(--tip)) 100%, var(--tip) 100%);
+    background: linear-gradient(165deg, var(--hue), var(--tint) 75%);
+  }
+  .voice::after {
+    inset: 1px 2px;
+    --tip: .65em;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--tint) 46%, #111015), #100f19);
+  }
+  .player[data-talking] .voice {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hue) 52%, transparent));
+  }
+  .player[data-talking] .voice::before {
+    background: linear-gradient(170deg, #fff, var(--hue) 48%, var(--tint));
+    box-shadow: inset 0 2px 0 #fff9;
+  }
+  .player[data-talking] .voice::after {
+    inset: 2px;
+    background: linear-gradient(#ffffff25, transparent 47%, #1000071f 52%, #1007092e),
+      linear-gradient(100deg, var(--tint) 34%, color-mix(in srgb, var(--tint) 65%, var(--hue)));
+  }
+  .voice span { display: block; white-space: nowrap; }
+  .voice i {
+    flex: 1;
+    min-width: 0;
+    margin-left: .5em;
+    height: 2px;
+    background: #64faff;
+    box-shadow: 0 0 4px #0df;
+    opacity: 0;
+  }
+  .player[data-talking] .voice i { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .voice { transition: opacity .12s, filter .12s; }
+    .voice span { animation: answer .12s ease-out; }
+  }
+}
+@keyframes answer {
+  from { transform: translateX(-.2em); opacity: .35; }
+}

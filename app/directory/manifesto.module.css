@@ -1,0 +1,26 @@
+.page {
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  outline: none;
+  padding: clamp(2rem, 6dvh, 6rem) max(var(--edge), env(safe-area-inset-right)) max(12dvh, env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+}
+.page > div { max-width: 39rem; margin-inline: auto; }
+.page h1 {
+  margin-bottom: 1.15em;
+  font-size: clamp(.95rem, 1.12vw, 1.35rem);
+  letter-spacing: -.025em;
+  color: var(--host);
+}
+.page p {
+  font: 400 clamp(1.31rem, 1.86vw, 1.8rem)/1.09 "Times New Roman", Times, serif;
+  letter-spacing: -.026em;
+  text-align: justify;
+  hyphens: auto;
+}
+.page em { color: var(--guest); font-style: inherit; }
+.page em:nth-child(even) { color: var(--host); }
+@media (max-width: 620px) {
+  .page { padding-inline: max(1.15rem, 4.5vw); }
+  .page p { line-height: 1.16; hyphenate-limit-chars: 7 3 3; }
+}
