@@ -68,8 +68,7 @@
   display: block;
   width: calc(var(--print-width) * var(--open) + var(--post-width) * var(--still));
   margin: auto;
-  transform: translate(calc(-1 * var(--print-shift) * var(--open)),
-    calc(var(--slot) * var(--lift) + var(--print-top) * var(--open)));
+  transform: translateY(calc(var(--slot) * var(--lift) + var(--print-top) * var(--open)));
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;

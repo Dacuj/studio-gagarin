@@ -139,8 +139,8 @@
   --chat-size: clamp(.875rem, 1.04vw, 1rem);
   --chat-gap: clamp(.625rem, 1.85dvh, 1.125rem);
   --chat-height: calc(8.7 * var(--chat-size));
-  --print-shift: max(0px, var(--rail) + 10px + env(safe-area-inset-right) - (100vw - var(--print-width)) / 2);
-  --print-width: min(81.5vw, 100vw - var(--rail) - 22px - env(safe-area-inset-right), var(--print-limit, 100vw), max(35rem, var(--post-width) * 1.25),
+  --print-limit: calc(100vw - 2 * (45px + max(env(safe-area-inset-left), env(safe-area-inset-right))));
+  --print-width: min(81.5vw, var(--print-limit), max(35rem, var(--post-width) * 1.25),
     .59 * var(--reel-height),
     .8 * (var(--reel-height) - var(--chat-height) - var(--chat-gap) - env(safe-area-inset-bottom) - 1rem));
   --print-top: max(var(--title-room, 0px), (var(--reel-height) - env(safe-area-inset-bottom) -

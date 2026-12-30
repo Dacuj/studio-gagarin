@@ -11,7 +11,7 @@
   position: absolute;
   left: var(--chat-inset);
   top: calc(var(--print-top) + 1.25 * var(--print-width) - 1.4em);
-  width: min(44rem, 50% + var(--print-width) / 2 - var(--print-shift) - var(--chat-inset));
+  width: min(44rem, 50% + var(--print-width) / 2 - var(--chat-inset));
   max-height: var(--chat-height);
   pointer-events: none;
   display: flex;

@@ -12,42 +12,52 @@
   margin-right: .26em;
   image-rendering: pixelated;
 }
+
+/* The cover is the common anchor. The host sits in the left margin,
+   and guests share the opposite margin, centred on the same axis. */
 .players {
+  --player-gap: clamp(2px, 25vw - 25% - 20.5px, 16px);
+  --step: 0px;
   position: absolute;
-  top: 50%;
-  left: calc(100% + var(--player-gap, 4px));
-  transform: translateY(-50%);
-  display: grid;
-  width: var(--rail);
-  justify-items: center;
-  gap: clamp(14px, 3.4dvh, 30px);
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
   opacity: clamp(0, var(--open) * 5 - 4, 1);
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-  color: var(--guest);
 }
 .player {
+  position: relative;
+  left: calc(100% + var(--player-gap));
+  width: 41px;
   display: grid;
   justify-items: center;
-  grid-template-columns: min(64px, 100%);
-  justify-content: start;
-  width: 100%;
   gap: 5px;
+  color: var(--guest);
+  opacity: .56;
 }
 .player[data-player="gagarin"] {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: auto;
+  right: calc(100% + var(--player-gap));
   color: var(--host);
 }
+.player[data-talking] { opacity: 1; }
 .player img {
   display: block;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: auto;
   filter: var(--portrait) drop-shadow(0 1px #23232a) drop-shadow(0 -1px #23232a);
   image-rendering: pixelated;
 }
 .label {
   height: 9px;
-  max-width: 41px;
+  max-width: 38px;
   width: auto;
   filter: drop-shadow(1px 1px color-mix(in srgb, currentColor 32%, black));
 }
@@ -55,105 +65,24 @@
   font: bold .7rem/1 var(--mono);
   text-align: center;
   overflow-wrap: anywhere;
+  min-width: 0;
 }
 
 @media (min-width: 761px) and (min-height: 541px) {
-  .players {
-    --player-gap: clamp(16px, 2.2vw, 36px);
-    --reserve: calc(var(--edge) + 60px);
-    width: clamp(64px, 50vw - 50% - var(--player-gap) - var(--reserve), 368px);
-    container: voices / inline-size;
-  }
-  @media (max-width: 1120px), (max-aspect-ratio: 5/4) {
-    .players { --reserve: max(var(--edge), env(safe-area-inset-right)); }
-  }
-  .player img { width: 52px; height: 52px; }
+  .players { --player-gap: 8px; --step: -5px; }
+  .player { width: 76px; gap: 8px; }
+  .player[data-player="gagarin"] { --step: 5px; }
+  .player img { width: clamp(50px, 4.7vw, 74px); }
   .label { max-width: 60px; height: 11px; }
 }
-
-@media (max-width: 760px), (max-height: 540px) {
-  :global([data-home-feed]) .players {
-    --player-gap: max(3px, min(18px, (50vw - 50% - var(--rail) + var(--open) * var(--print-shift)) / 2));
-  }
+@media (min-width: 951px) and (min-height: 541px) {
+  .players { --player-gap: clamp(16px, 2.2vw, 36px); }
 }
-@media (max-height: 500px) {
-  .players { gap: 12px; }
-  .player img { width: 32px; height: 32px; }
-  .player { gap: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .player { transition: opacity 180ms ease; }
+  .player img {
+    transform: scale(.94);
+    transition: transform 190ms cubic-bezier(.15,.55,.3,1);
+  }
+  .player[data-talking] img { transform: translate(var(--step), -3px) scale(1.09); }
 }
-
-.voice { display: none; }
-
-/* Keep the portrait-only version until there is room for a stream. */
-@container voices (min-width: 194px) {
-  .player {
-    grid-template-columns: 64px minmax(0, 1fr);
-    column-gap: clamp(5px, 3cqi, 13px);
-    align-items: center;
-    --hue: currentColor;
-    --tint: color-mix(in srgb, currentColor 45%, black);
-  }
-  .label, .long { grid-column: 1; }
-  .voice {
-    grid-area: 1 / 2 / 3 / 3;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    position: relative;
-    isolation: isolate;
-    --tip: 12px;
-    height: clamp(32px, 11cqi, 42px);
-    padding-inline: var(--tip);
-    filter: drop-shadow(0 1px 3px #0009);
-    opacity: .94;
-  }
-  .voice::before, .voice::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    clip-path: polygon(0 50%, var(--tip) 0, calc(100% - var(--tip)) 0, 100% 50%,
-      calc(100% - var(--tip)) 100%, var(--tip) 100%);
-    background: linear-gradient(165deg, var(--hue), var(--tint) 75%);
-  }
-  .voice::after {
-    inset: 1px 2px;
-    --tip: 11px;
-    background: linear-gradient(90deg, color-mix(in srgb, var(--tint) 46%, #111015), #100f19);
-  }
-  .player[data-talking] .voice {
-    opacity: 1;
-    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hue) 52%, transparent));
-  }
-  .player[data-talking] .voice::before {
-    background: linear-gradient(170deg, #fff, var(--hue) 48%, var(--tint));
-    box-shadow: inset 0 2px 0 #fff9;
-  }
-  .player[data-talking] .voice::after {
-    inset: 2px;
-    background: linear-gradient(180deg, #ffffff35, transparent 30%, #0004 80%),
-      linear-gradient(90deg, var(--tint), color-mix(in srgb, var(--tint) 42%, #07070b));
-  }
-  .slot {
-    width: 100%;
-    overflow: hidden;
-    mask-image: linear-gradient(90deg, transparent, black 7px, black calc(100% - 7px), transparent);
-  }
-  .tape {
-    display: flex;
-    width: max-content;
-    white-space: nowrap;
-    font: 22px/1.26 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-    letter-spacing: 0;
-  }
-  .tape > span { flex: none; }
-  @media (prefers-reduced-motion: no-preference) {
-    .voice { transition: filter .12s; }
-    .tape { animation: stream 3.9s linear infinite; }
-    [data-player="gagarin"] .tape { animation-direction: reverse; animation-duration: 3.45s; }
-  }
-}
-@container voices (min-width: 300px) {
-  .tape { font-size: 26px; }
-}
-@keyframes stream { to { transform: translateX(-50%); } }
