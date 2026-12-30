@@ -4,7 +4,7 @@ import { articlePath, interviews, prints, printPath, type PrintSlug } from "./co
 import { HomeFeed, Journal } from "./journal";
 import { Product } from "./product";
 import { Casting } from "./casting";
-import { arrivalMs, bareFace, rotatingFace, stillFace } from "./portrait";
+import { arrivalMs, bareFace, stillFace, usePortrait } from "./portrait";
 import { Selection } from "./selection";
 import { Wordmark } from "./wordmark";
 import { bindPaging } from "./reel-input";
@@ -25,10 +25,9 @@ function pageAt(path: string) {
   return paths.get(path) ?? paths.get(`${path}/`);
 }
 
-type Intro = { arriving?: boolean; rotation?: string };
-function Directory({initial, arriving = false, rotation = rotatingFace}: {initial: View} & Intro) {
+type Intro = { arriving?: boolean };
+function Directory({initial, arriving = false}: {initial: View} & Intro) {
   const [revealed, setRevealed] = useState(!arriving);
-  const portrait = arriving && !revealed ? stillFace : rotation;
   const [view, setView] = useState(initial);
   const [away, setAway] = useState(false);
   const [reel, setReel] = useState(-1);
@@ -39,6 +38,7 @@ function Directory({initial, arriving = false, rotation = rotatingFace}: {initia
   const manifesto = view === "manifesto";
   const saved = view === "salvati";
   const shopping = view === "prints";
+  const {canvas, accelerate} = usePortrait(!saved && (!arriving || revealed));
   const journal = !!article || view === "interviews";
   const next = typeof view === "number" ? interviews[(view + 1) % interviews.length] : null;
   const face = useRef<HTMLDivElement>(null);
@@ -127,12 +127,6 @@ function Directory({initial, arriving = false, rotation = rotatingFace}: {initia
     return () => arrival.cancel();
   }, [arriving]);
 
-  // An image from a direct link can finish loading before hydration.
-  useLayoutEffect(() => {
-    const image = face.current?.querySelector("img");
-    if (image?.complete && image.naturalWidth) image.dataset.ready = "yes";
-  }, []);
-
   const change = useCallback((dest: View) => {
     previous.current = face.current?.firstElementChild?.getBoundingClientRect() ?? null;
     setView(dest);
@@ -152,6 +146,8 @@ function Directory({initial, arriving = false, rotation = rotatingFace}: {initia
     if (!logo || !from) return;
     motion.current?.cancel();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // The logo also responds when both views use the same small header.
+    accelerate.current();
     // Only animate between pages. A scroll immediately takes control back.
     const timing = {duration: home ? 620 : 780, easing: "cubic-bezier(.61,.03,.18,1)"};
     const to = logo.firstElementChild!.getBoundingClientRect();
@@ -163,7 +159,7 @@ function Directory({initial, arriving = false, rotation = rotatingFace}: {initia
       {transform: `translateY(${distance * .48}px) scale(${1 + (scale - 1) * (home ? .6 : .37)})`, offset: .52},
       {transform: "translateY(0) scale(1)"},
     ], timing);
-  }, [view, home]);
+  }, [view, home, accelerate]);
 
   useLayoutEffect(() => {
     const name = saved ? "i love maxxing" : manifesto ? "manifesto" : article?.title ?? product?.name ?? (view === "prints" ? "shop" : view === "interviews" ? "blank generation" : "");
@@ -238,12 +234,11 @@ function Directory({initial, arriving = false, rotation = rotatingFace}: {initia
         <div className={s.logo} ref={face}>
           <a href={!home || away ? parent.href : "/home-video/"} aria-label={!home ? parent.label : away ? "Torna in cima" : "Guarda il film di Studio Gagarin"}>
             {/* Start the turn at the reveal, while the face is still moving up. */}
-            <picture onAnimationStart={arriving ? () => setRevealed(true) : undefined}>
-              <source media="(prefers-reduced-motion: reduce)" srcSet={stillFace} />
-              <img src={portrait} key={portrait} width={384} height={384} fetchPriority="high"
-                onLoad={event => event.currentTarget.dataset.ready = "yes"}
+            <span className={s.rotor} onAnimationStart={arriving ? () => setRevealed(true) : undefined}>
+              <canvas ref={canvas} width={384} height={384} aria-hidden="true" />
+              <img src={stillFace} width={384} height={384} fetchPriority="high"
                 alt="Gagarin in bianco e nero con la scritta Gagagag in giallo acido" />
-            </picture>
+            </span>
             {arriving && <img className={s.imprint} src={bareFace} alt="" width={1080} height={1080}
               draggable={false} aria-hidden="true" />}
             {home && <Selection />}

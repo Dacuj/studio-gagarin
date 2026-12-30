@@ -3,7 +3,7 @@ for (const name of ["eye", "rabbit", "grin", "mouth", "eyes", "blast", "pacifier
   const file = await stat("public/media/chat/" + name + ".svg");
   if (!file.isFile() || !file.size) throw new Error("Missing chat emote " + name);
 }
-for (const name of ["xerox-solo.png", "xerox-maschera-frontale.webp", "xerox-maschera.webp"]) {
+for (const name of ["xerox-turns.webp", "xerox-solo.png", "xerox-maschera-frontale.webp", "xerox-maschera.webp"]) {
   const file = await stat("public/media/" + name);
   if (!file.isFile() || !file.size) throw new Error("Missing portrait " + name);
 }

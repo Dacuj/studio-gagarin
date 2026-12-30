@@ -46,7 +46,6 @@ function Screening({retry}: {retry: () => void}) {
   const [waiting, setWaiting] = useState(true);
   const [progress, setProgress] = useState<number | null>(null);
   const [backup, setBackup] = useState("");
-  const [rotation, setRotation] = useState(stillFace);
   const [stage, setStage] = useState<Stage>("loading");
   const controls = useRef<ReturnType<typeof player> | null>(null);
   const entering = useRef(false);
@@ -115,28 +114,15 @@ function Screening({retry}: {retry: () => void}) {
     return () => images.forEach(image => image.removeAttribute("src"));
   }, [entered]);
 
-  // Warm the bytes without creating an animated image. Safari can advance a
-  // preloaded WebP while it is offscreen. Each visit gets a fresh first frame.
+  // Preload the original poses during the film, then start playback on reveal.
   useEffect(() => {
     if (stage !== "running" && stage !== "backup") return;
-    const controller = new AbortController();
-    const {signal} = controller;
-    let url: string | undefined;
-    fetch(rotatingFace, {signal, priority: "low"})
-      .then(response => {
-        if (!response.ok) throw new Error(String(response.status));
-        return response.blob();
-      })
-      .then(bytes => {
-        if (signal.aborted) return;
-        url = URL.createObjectURL(bytes);
-        setRotation(url);
-      })
-      .catch(() => { if (!signal.aborted) setRotation(rotatingFace); });
-    return () => {
-      controller.abort();
-      if (url) URL.revokeObjectURL(url);
-    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const poses = new Image();
+    poses.fetchPriority = "low";
+    poses.src = rotatingFace;
+    void poses.decode().catch(() => {});
+    return () => poses.removeAttribute("src");
   }, [stage]);
 
   useEffect(() => {
@@ -192,6 +178,6 @@ function Screening({retry}: {retry: () => void}) {
         </svg>
       </button>}
     </section>}
-    {entered && <Index arriving={!finished} rotation={rotation} />}
+    {entered && <Index arriving={!finished} />}
   </>;
 }

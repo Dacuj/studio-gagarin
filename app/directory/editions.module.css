@@ -222,11 +222,8 @@
   z-index: 1;
 }
 .logo > a { position: relative; display: block; height: 100%; }
-.logo picture, .logo img { display: block; height: 100%; width: auto; }
-.logo picture img:not([data-ready]) {
-  background: center / contain no-repeat url("/media/xerox-maschera-frontale.webp?v=stampa-r");
-  color: transparent;
-}
+.rotor, .rotor img, .rotor canvas { display: block; width: 100%; height: 100%; }
+.rotor canvas:not([data-frame]), .rotor canvas[data-frame] + img { display: none; }
 .shutter, .logo .imprint { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .paper[inert] { overflow: clip; }
@@ -248,7 +245,7 @@
     height: 100%;
     animation: exposure 220ms steps(1, end), release 70ms 425ms linear forwards;
   }
-  .paper[inert] .logo picture { animation: appear 75ms 420ms linear backwards; }
+  .paper[inert] .rotor { animation: appear 75ms 420ms linear backwards; }
   .paper[inert] [data-home-feed] > nav { animation: appear 155ms 645ms ease-out backwards; }
   .paper[inert] .masthead { animation: appear 145ms 765ms ease-out backwards; }
   .paper[inert] .selection { animation: appear 145ms 740ms ease-out backwards; }
