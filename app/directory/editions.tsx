@@ -66,6 +66,7 @@ function Directory({initial, arriving = false}: {initial: View} & Intro) {
       const progress = top >= first - 1 ? 1 : top / first;
       if (previousProgress !== progress) {
         if (previousProgress >= 0) motion.current?.cancel();
+        if (previousProgress === 1) accelerate.current(false);
         feed.style.setProperty("--progress", String(progress));
         if (previousProgress < 0 || (previousProgress === 0) !== (top === 0)) setAway(top > 0);
         previousProgress = progress;
@@ -106,7 +107,7 @@ function Directory({initial, arriving = false}: {initial: View} & Intro) {
       header.style.removeProperty("--ratio");
       feed.style.removeProperty("--progress");
     };
-  }, [home]);
+  }, [home, accelerate]);
 
   // Move the real logo so the last pose lands exactly in the grid, including
   // on phones where the browser's visible height and safe areas vary.
@@ -146,11 +147,12 @@ function Directory({initial, arriving = false}: {initial: View} & Intro) {
     if (!logo || !from) return;
     motion.current?.cancel();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // The logo also responds when both views use the same small header.
-    accelerate.current();
+    // The large home portrait already has its own travel animation.
+    const to = logo.firstElementChild!.getBoundingClientRect();
+    const compactWidth = (travel.current ?? logo).getBoundingClientRect().width;
+    accelerate.current(from.width > 0 && to.width > 0 && Math.max(from.width, to.width) <= compactWidth + 1);
     // Only animate between pages. A scroll immediately takes control back.
     const timing = {duration: home ? 620 : 780, easing: "cubic-bezier(.61,.03,.18,1)"};
-    const to = logo.firstElementChild!.getBoundingClientRect();
     if (to.width === 0 || (Math.abs(to.width - from.width) < 1 && Math.abs(to.top - from.top) < 1)) return;
     const distance = from.top + from.height / 2 - to.top - to.height / 2;
     const scale = from.width / to.width;
@@ -241,7 +243,7 @@ function Directory({initial, arriving = false}: {initial: View} & Intro) {
             </span>
             {arriving && <img className={s.imprint} src={bareFace} alt="" width={1080} height={1080}
               draggable={false} aria-hidden="true" />}
-            {home && <Selection />}
+            <Selection />
           </a>
         </div>
       </header>

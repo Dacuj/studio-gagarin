@@ -13,13 +13,14 @@ const turnMs = 6000;
 // contains the original pixels of one 384px frame, packed twelve per row.
 export function usePortrait(enabled: boolean) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const accelerate = useRef<() => void>(() => {});
+  const accelerate = useRef<(active: boolean) => void>(() => {});
   useEffect(() => {
     const screen = canvas.current;
     if (!screen || !enabled) return;
     const fallback = screen.nextElementSibling as HTMLImageElement;
     const context = screen.getContext("2d");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let reduceMotion = reduced.matches;
     const sheet = new Image();
     let start = 0, offset = 0, kick = 0, frame = -1;
     let timer = 0, request = 0, failed = false;
@@ -36,7 +37,7 @@ export function usePortrait(enabled: boolean) {
       cancelAnimationFrame(request);
     }
     function paint() {
-      if (!start || !context || document.hidden || reduced.matches) return;
+      if (!start || !context || document.hidden || reduceMotion) return;
       const now = performance.now();
       const elapsed = now - start + offset + extra(now);
       const next = Math.floor(elapsed / 50) % 120;
@@ -47,15 +48,22 @@ export function usePortrait(enabled: boolean) {
           340, 374, frame < 60 ? 14 : 30, 6, 340, 374);
         screen!.dataset.frame = String(frame);
       }
-      if (kick && now - kick < boostMs) request = requestAnimationFrame(paint);
+      // The selection and the extra turn share the same playback clock.
+      if (kick && now - kick >= boostMs) kick = 0;
+      screen!.toggleAttribute("data-boost", !!kick);
+      if (kick) request = requestAnimationFrame(paint);
       else timer = window.setTimeout(paint, Math.max(1, 50 - elapsed % 50));
     }
     function resume() {
       stop();
-      if (reduced.matches || failed) {
+      // Read the preference on changes, outside the animation frame.
+      reduceMotion = reduced.matches;
+      if (reduceMotion || failed) {
+        kick = 0;
+        screen!.removeAttribute("data-boost");
         delete screen!.dataset.frame;
         frame = -1;
-        fallback.src = reduced.matches ? stillFace : fallbackLoop;
+        fallback.src = reduceMotion ? stillFace : fallbackLoop;
       } else if (!sheet.src) {
         sheet.src = rotatingFace;
       } else {
@@ -71,12 +79,12 @@ export function usePortrait(enabled: boolean) {
     };
     sheet.onerror = () => { failed = true; resume(); };
     failed = !context;
-    accelerate.current = () => {
-      if (reduced.matches) return;
+    accelerate.current = active => {
+      if (reduceMotion || failed || (!active && !kick)) return;
       stop();
       const now = performance.now();
-      offset = (offset + extra(now)) % turnMs;
-      kick = now;
+      if (start) offset = (offset + extra(now)) % turnMs;
+      kick = active ? now : 0;
       paint();
     };
     resume();
@@ -84,6 +92,7 @@ export function usePortrait(enabled: boolean) {
     reduced.addEventListener("change", resume);
     return () => {
       stop();
+      screen.removeAttribute("data-boost");
       accelerate.current = () => {};
       sheet.onload = sheet.onerror = null;
       document.removeEventListener("visibilitychange", resume);

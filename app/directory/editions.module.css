@@ -272,6 +272,17 @@
   transition: color .16s ease;
 }
 .selection rect { shape-rendering: crispEdges; }
+[data-compact] .selection { opacity: 0; }
+/* On a scrolled feed the whole link is scaled down. Keep the eight
+   handles the same size as on a compact page. */
+.logo > a:has(canvas[data-boost]) .selection {
+  opacity: 1;
+  color: var(--accent);
+  transition: none;
+  stroke-width: calc(1px / var(--ratio, 1));
+}
+.logo > a:has(canvas[data-boost]) .selection circle { r: calc(1.6px / var(--ratio, 1)); }
+.logo > a:has(canvas[data-boost]) .selection line { transform: scaleY(calc(.28 / var(--ratio, 1))); }
 .logo > a:focus-visible { outline: none; }
 .logo > a:focus-visible .selection { color: #fff; }
 .paper[data-compact] .logo > a:focus-visible { filter: brightness(1.6); }
