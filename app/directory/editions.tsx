@@ -229,9 +229,7 @@ function Directory({initial, arriving = false, rotation = rotatingFace}: {initia
             : <a className={s.shopLink} href="/shop/" lang="en">shop</a>}
         </nav> : <nav className={s.masthead} aria-label="Sezioni">
           <Wordmark />
-          {reel >= 0 && <span aria-hidden="true" className={s.channel} data-channel-title="">
-            <span>blank</span>{" "}<span>generation</span>
-          </span>}
+          {reel >= 0 && <span aria-hidden="true" className={s.channel} data-channel-title="">blank generation</span>}
           <a className={s.shopLink} href="/shop/" lang="en">shop</a>
         </nav>}
         <div className={s.logo} ref={face}>

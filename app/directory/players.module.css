@@ -81,9 +81,8 @@
 
 .voice { display: none; }
 
-/* Two last lines, one per voice. Only expand into actual unused margin.
-   Leave the names and sprites alone when the text cannot fit. */
-@container voices (min-width: 276px) {
+/* Keep the portrait-only version until there is room for a stream. */
+@container voices (min-width: 194px) {
   .player {
     grid-template-columns: 64px minmax(0, 1fr);
     column-gap: clamp(5px, 3cqi, 13px);
@@ -100,15 +99,11 @@
     align-items: center;
     position: relative;
     isolation: isolate;
-    color: #fffeff;
-    font: 600 clamp(13px, 4.55cqi, 16px)/1.25 "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
-    letter-spacing: 0;
-    --tip: .72em;
-    min-height: 2.22em;
-    padding: .3em 1em;
-    text-shadow: 0 1px 2px #000b;
+    --tip: 12px;
+    height: clamp(32px, 11cqi, 42px);
+    padding-inline: var(--tip);
     filter: drop-shadow(0 1px 3px #0009);
-    opacity: .78;
+    opacity: .94;
   }
   .voice::before, .voice::after {
     content: "";
@@ -121,7 +116,7 @@
   }
   .voice::after {
     inset: 1px 2px;
-    --tip: .65em;
+    --tip: 11px;
     background: linear-gradient(90deg, color-mix(in srgb, var(--tint) 46%, #111015), #100f19);
   }
   .player[data-talking] .voice {
@@ -134,25 +129,29 @@
   }
   .player[data-talking] .voice::after {
     inset: 2px;
-    background: linear-gradient(#ffffff25, transparent 47%, #1000071f 52%, #1007092e),
-      linear-gradient(100deg, var(--tint) 34%, color-mix(in srgb, var(--tint) 65%, var(--hue)));
+    background: linear-gradient(180deg, #ffffff35, transparent 30%, #0004 80%),
+      linear-gradient(90deg, var(--tint), color-mix(in srgb, var(--tint) 42%, #07070b));
   }
-  .voice span { display: block; white-space: nowrap; }
-  .voice i {
-    flex: 1;
-    min-width: 0;
-    margin-left: .5em;
-    height: 2px;
-    background: #64faff;
-    box-shadow: 0 0 4px #0df;
-    opacity: 0;
+  .slot {
+    width: 100%;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, black 7px, black calc(100% - 7px), transparent);
   }
-  .player[data-talking] .voice i { opacity: 1; }
+  .tape {
+    display: flex;
+    width: max-content;
+    white-space: nowrap;
+    font: 22px/1.26 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    letter-spacing: 0;
+  }
+  .tape > span { flex: none; }
   @media (prefers-reduced-motion: no-preference) {
-    .voice { transition: opacity .12s, filter .12s; }
-    .voice span { animation: answer .12s ease-out; }
+    .voice { transition: filter .12s; }
+    .tape { animation: stream 3.9s linear infinite; }
+    [data-player="gagarin"] .tape { animation-direction: reverse; animation-duration: 3.45s; }
   }
 }
-@keyframes answer {
-  from { transform: translateX(-.2em); opacity: .35; }
+@container voices (min-width: 300px) {
+  .tape { font-size: 26px; }
 }
+@keyframes stream { to { transform: translateX(-50%); } }

@@ -425,48 +425,26 @@ a.shopLink {
   position: absolute;
   left: 0;
   top: calc(.535 * var(--mast-size) + .2rem + var(--bar-height) / 2 + .4rem + max(9px, var(--print-top)));
-  font: italic 800 min(3.2vw, 2.8rem, (50vw - var(--print-width) / 2 - var(--edge) - 16px) / 5.4) / .86 "Helvetica Neue", Helvetica, Arial, sans-serif;
-  letter-spacing: -.047em;
-  color: #fafaff;
-
-  padding-left: .29em;
+  color: var(--ink);
+  font-size: min(clamp(1.35rem, 2.1vw, 2.25rem), (50vw - var(--print-width) / 2 - var(--edge) - 12px) / 7.3);
+  line-height: 1.1;
+  letter-spacing: -.035em;
+  white-space: nowrap;
   pointer-events: none;
   opacity: clamp(0, var(--progress) * 5 - 4, 1);
-}
-.channel > span { display: block; }
-.channel > span::before {
-  content: "";
-  position: absolute;
-  width: .32em;
-  height: .32em;
-  border: solid var(--host);
-  border-width: .095em 0 0 .095em;
-  left: 0;
-  top: -.1em;
-}
-.channel > span:last-child::before {
-  inset: auto -.27em -.14em auto;
-  transform: rotate(180deg);
-  border-color: var(--guest);
 }
 @media (max-width: 760px) and (max-aspect-ratio: 3/4) and (min-height: 540px) {
   .channel {
     top: calc(.535 * var(--mast-size) + .2rem + var(--bar-height) / 2 + .4rem + var(--print-top) / 2);
     translate: 0 -50%;
-    font-size: clamp(17px, min(5.8vw, var(--print-top) * .64), 29px);
-    line-height: 1;
-    white-space: nowrap;
+    font-size: clamp(16px, min(5.3vw, var(--print-top) * .64), 26px);
   }
-  .channel > span { display: inline; }
 }
 @media (max-width: 760px) and (min-aspect-ratio: 3/4), (max-width: 760px) and (max-height: 539px) {
   .channel {
     top: calc(.535 * var(--mast-size) + .2rem);
     translate: 0 -50%;
-    font-size: clamp(14px, 4.05vw, 22px);
-    line-height: 1;
-    white-space: nowrap;
+    font-size: clamp(13px, 4vw, 21px);
   }
-  .channel > span { display: inline; }
   .paper[data-reeling] .mark { opacity: 0; }
 }

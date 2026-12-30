@@ -29,3 +29,20 @@
 }
 .stack b { color: var(--guest); font-weight: 720; }
 .stack [data-speaker="gagarin"] b { color: var(--host); }
+
+/* Keep the cover geometry independent of the larger desktop captions.
+   Only the leading row sits over the very bottom of the photograph. */
+@media (min-width: 761px) and (min-height: 541px) {
+  .live {
+    font-size: clamp(1.05rem, 1.46vw, 1.55rem);
+    width: min(59rem, 50% + var(--print-width) * .12 - var(--chat-inset));
+    line-height: 1.5;
+    max-height: 6em;
+    letter-spacing: -.008em;
+  }
+  .stack p { padding-top: 0; }
+  .stack b img { width: 1.2em; height: 1.2em; vertical-align: -.22em; }
+  @media (max-height: 640px) {
+    .live { max-height: 4.5em; }
+  }
+}

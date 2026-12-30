@@ -1,3 +1,4 @@
+import { memo, useEffect, useRef } from "react";
 import type { Interview } from "./contents";
 import s from "./players.module.css";
 
@@ -42,20 +43,54 @@ export function Label({name, className = s.label}: {name: string; className?: st
   </svg>;
 }
 
+// Each side has its own sequence of bursts. Never split a joined emoji.
+function stream(...groups: string[]) {
+  const repeats = [3, 2, 5, 1, 4, 2, 3, 5, 1, 2, 3, 4, 2, 1, 4, 2];
+  return groups.map((group, i) => group.repeat(repeats[i % repeats.length])).join("");
+}
+
+const reactions: Record<Interview["guest"], {host: string; guest: string}> = {
+  siro: {
+    host: stream("👁️👄👁️","🐇","🦷","🙉","🤡","🫦","👶🏻","💋","👽","🧠⚡","👅","👹","🍼","👂👃👂","🦷","💀"),
+    guest: stream("🤧","💊💊","😂","🫵","👄","🦠","🤑","🦷","👁️","🤧🤧","😈","👅","🐰","🫠","💋","🩸💋"),
+  },
+  leda: {
+    host: stream("🐰","🎟️","👀","🍿","💎","👶🏼💸","🏃","🛒","🪞","👁️👄👁️","🍒","🤡","🖕","😵‍💫","💸","🐇🐇"),
+    guest: stream("🛒💨","👻","🤑","💫","💊","🍿👶🏻","👠","💸","🎰","👄","🥶","🧊","👼","🐇","🫦","💎🤏"),
+  },
+  nino: {
+    host: stream("👂👁️👂","📼","👽","💾","🦷","👄","💀","🚨","🦠","🪰👂","🧠","⚡","🔊","🐇","👁️","🤡🤡"),
+    guest: stream("👻","🤫","👂","🧠","💊","🪥🦷","😵‍💫","👀","👶🏻","🫀","🪰","📢","🩸","🍼","👹","🙉💥"),
+  },
+};
+
+const Emotes = memo(function Emotes({sequence, talking}: {sequence: string; talking: boolean}) {
+  const tape = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    // Change speed in place so replies never reset either loop.
+    for (const motion of tape.current?.getAnimations() ?? []) {
+      motion.updatePlaybackRate(talking ? 1.65 : .75);
+    }
+  }, [talking]);
+  return <div className={s.voice}>
+    <div className={s.slot}>
+      <span className={s.tape} ref={tape}><span>{sequence}</span><span>{sequence}</span></span>
+    </div>
+  </div>;
+});
+
 export function Players({story, recent}: {
   story: Interview;
-  recent: ReadonlyArray<{name: string; ja: string}>;
+  recent: ReadonlyArray<{name: string}>;
 }) {
   const talking = recent.at(-1)?.name;
-  const subtitles = new Map(recent.map(({name, ja}) => [name, ja]));
+  const exchange = reactions[story.guest];
   return <div className={s.players} data-players={story.guest} aria-hidden="true">
     {["gagarin", ...story.speakers].map(name =>
       <div className={s.player} key={name} data-player={name} data-talking={name === talking || undefined}>
         <img src={"/media/players/" + face(name) + "?gb32"} alt="" width={32} height={32} draggable={false} />
         <Label name={name} />
-        <div className={s.voice} lang="ja">
-          <span key={subtitles.get(name)}>{subtitles.get(name)}</span><i />
-        </div>
+        <Emotes sequence={name === "gagarin" ? exchange.host : exchange.guest} talking={name === talking} />
       </div>
     )}
   </div>;
