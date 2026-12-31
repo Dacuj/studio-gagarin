@@ -27,6 +27,6 @@ for (const file of await readdir(css)) {
   const styles = await readFile(join(css,file), "utf8");
   for (const [,url] of styles.matchAll(/url\(["']?(\/[^)'"]+)/g)) await check(url);
 }
-for (const ext of [".mp4", "-mobile-light.mp4", ".m4a"]) await check(basePath + "/media/prologue/studio-gagarin-18" + ext);
+for (const ext of ["-silent.mp4", "-mobile-light-silent.mp4"]) await check(basePath + "/media/prologue/studio-gagarin-18" + ext);
 await stat(join(root,".nojekyll"));
 console.log("Verified", paths.length, "pages and", seen.size, "URLs under", basePath || "/");

@@ -1,5 +1,5 @@
 // One static sheet per second, in reading order. WebKit can throttle an
-// animated WebP independently of audio, so sample the shared clock instead.
+// animated WebP on its own, so sample the playback clock instead.
 const fps = 24;
 const seconds = 10;
 const columns = 4;

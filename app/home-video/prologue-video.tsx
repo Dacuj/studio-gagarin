@@ -42,7 +42,6 @@ function Screening({retry}: {retry: () => void}) {
   const frames = useRef<HTMLCanvasElement>(null);
   const [entered, setEntered] = useState(false);
   const [finished, setFinished] = useState(false);
-  const [muted, setMuted] = useState(true);
   const [waiting, setWaiting] = useState(true);
   const [progress, setProgress] = useState<number | null>(null);
   const [backup, setBackup] = useState("");
@@ -64,7 +63,7 @@ function Screening({retry}: {retry: () => void}) {
   useEffect(() => {
     const video = film.current;
     if (!video || entered) return;
-    const current = player(video, setStage, setMuted, enter, setWaiting, setProgress);
+    const current = player(video, setStage, enter, setWaiting, setProgress);
     controls.current = current;
     return () => {
       controls.current = null;
@@ -135,9 +134,6 @@ function Screening({retry}: {retry: () => void}) {
     return () => clearTimeout(end);
   }, [entered, finished]);
 
-  const sound = () => controls.current?.sound();
-  const action = muted ? "Attiva l’audio" : "Disattiva l’audio";
-
   return <>
     {!entered && <section id="story" className={s.stage}
       aria-label="Studio Gagarin. Il film contiene lampi e rapidi cambi di colore."
@@ -145,7 +141,7 @@ function Screening({retry}: {retry: () => void}) {
       <div className={s.screen}>
         <figure className={s.film}>
           <video id="studio-gagarin" ref={film} className={s.video}
-            width={1620} height={1080} playsInline preload="auto" draggable={false}
+            width={1620} height={1080} playsInline muted preload="auto" draggable={false}
             disablePictureInPicture disableRemotePlayback tabIndex={-1}
             aria-label="Studio Gagarin">
             <track kind="captions" src={filmPath + "-en.vtt"} srcLang="en" label="English" default />
@@ -168,15 +164,10 @@ function Screening({retry}: {retry: () => void}) {
         </figure>
       </div>
       {waiting && <Loading progress={progress} />}
-      {stage === "failed" ? <div className={s.error} role="alert">
+      {stage === "failed" && <div className={s.error} role="alert">
         <p>video non disponibile</p>
         <button type="button" onClick={retry}>riprova</button>
-      </div> : <button id="sound" className={s.sound} onClick={sound} type="button" title={action} aria-label={action} aria-pressed={!muted}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-          <path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor" />
-          <path d={muted ? "m16 9 6 6m0-6-6 6" : "M15 8Q19 12 15 16M18 5Q25 12 18 19"} />
-        </svg>
-      </button>}
+      </div>}
     </section>}
     {entered && <Index arriving={!finished} />}
   </>;

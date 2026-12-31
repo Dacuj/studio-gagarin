@@ -13,7 +13,7 @@ for (const folder of ["", "mini/"]) {
     if (!file.isFile() || !file.size) throw new Error("Missing pixel portrait " + id);
   }
 }
-for (const suffix of [".mp4", ".m4a", ".jpg", "-mobile-light.mp4", "-mobile.webp", "-mobile.jpg", "-en.vtt"]) {
+for (const suffix of ["-silent.mp4", ".jpg", "-mobile-light-silent.mp4", "-mobile.webp", "-mobile.jpg", "-en.vtt"]) {
   const name = "studio-gagarin-18" + suffix;
   const file = await stat("public/media/prologue/" + name);
   if (!file.isFile() || !file.size) throw new Error("Missing film material " + name);

@@ -1,5 +1,3 @@
-import { backupTrack } from "./backup-track";
-
 const portrait = "(max-aspect-ratio: 24/25)";
 export const filmPath = "/media/prologue/studio-gagarin-18";
 export type Stage = "loading" | "running" | "poster" | "backup" | "failed";
@@ -26,13 +24,12 @@ async function download(src: string, signal: AbortSignal, progress: (n: number |
 }
 
 export function player(video: HTMLVideoElement, setStage: (stage: Stage) => void,
-  setMuted: (muted: boolean) => void, enter: () => void,
+  enter: () => void,
   setWaiting: (waiting: boolean) => void, progress: (n: number | null) => void) {
   const upright = matchMedia(portrait);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const events = new AbortController();
   const opts = {signal: events.signal};
-  const phone = navigator.maxTouchPoints > 0 || matchMedia("(pointer: coarse)").matches;
   let stage: Stage = "loading";
   let cut: AbortController | undefined;
   let localURL: string | undefined;
@@ -44,20 +41,13 @@ export function player(video: HTMLVideoElement, setStage: (stage: Stage) => void
   let start = 0;
   let elapsed = 0;
   let buffered = false;
-  let audio: ReturnType<typeof backupTrack> | undefined;
   const hidden = () => document.hidden || events.signal.aborted;
   const backupTime = () => elapsed + (start ? (performance.now() - start) / 1000 : 0);
-  const audioClock = () => {
-    if (hidden()) return null;
-    if (start) return backupTime();
-    return stage === "running" && !video.paused && video.readyState >= 2 ? video.currentTime : null;
-  };
   function display(next: Stage) {
     stage = next;
     setStage(next);
     setWaiting(next === "loading" || next === "backup" || next === "poster");
     if (next !== "loading") progress(null);
-    audio?.sync();
   }
   function stopTimers() {
     clearTimeout(watch);
@@ -68,7 +58,6 @@ export function player(video: HTMLVideoElement, setStage: (stage: Stage) => void
     elapsed = backupTime();
     start = 0;
     clearTimeout(lastFrame);
-    audio?.pause();
   }
 
   // The fallback clock starts only with real pictures, and stops when the
@@ -79,7 +68,6 @@ export function player(video: HTMLVideoElement, setStage: (stage: Stage) => void
     setWaiting(false);
     if (hidden() || start) return;
     start = performance.now();
-    audio?.sync();
     lastFrame = window.setTimeout(() => {
       if (!hidden() && buffered && start) enter();
     }, Math.ceil((duration - elapsed) * 1000));
@@ -103,8 +91,6 @@ export function player(video: HTMLVideoElement, setStage: (stage: Stage) => void
     stopTimers();
     ready = false;
     video.pause();
-    video.muted = true;
-    if (!audio) setMuted(true);
     if (upright.matches) {
       elapsed = Math.max(position, video.currentTime || 0);
       display("backup");
@@ -132,7 +118,6 @@ export function player(video: HTMLVideoElement, setStage: (stage: Stage) => void
       if (atEnd()) return checkEnd();
       if (video.currentTime === before) {
         setWaiting(true);
-        audio?.pause();
         if (video.error || (localURL && video.readyState >= 2 && !video.paused)) return fallback();
         if (video.paused) void play();
       }
@@ -141,12 +126,8 @@ export function player(video: HTMLVideoElement, setStage: (stage: Stage) => void
   }
   function running() {
     if (!ready || hidden() || video.paused || video.seeking || video.readyState < 2) return;
-    if (stage !== "running") {
-      display("running");
-      if (!audio) setMuted(video.muted);
-    }
+    if (stage !== "running") display("running");
     setWaiting(false);
-    audio?.sync();
     checkEnd();
   }
   async function play() {
@@ -157,12 +138,7 @@ export function player(video: HTMLVideoElement, setStage: (stage: Stage) => void
     try {
       await video.play();
     } catch {
-      if (current !== cut || hidden() || !ready || !video.paused) return;
-      if (!video.muted && !video.error) {
-        video.muted = true;
-        try { await video.play(); return; } catch { /* try frame sheets */ }
-      }
-      if (current === cut && !hidden() && video.paused) fallback();
+      if (current === cut && ready && !hidden() && video.paused) fallback();
     }
   }
 
@@ -175,7 +151,7 @@ export function player(video: HTMLVideoElement, setStage: (stage: Stage) => void
     const {signal} = cut;
     const vertical = upright.matches;
     const base = filmPath + (vertical ? "-mobile" : "");
-    const src = base + (vertical ? "-light.mp4" : ".mp4");
+    const src = base + (vertical ? "-light-silent.mp4" : "-silent.mp4");
     ready = false;
     stopTimers();
     freeze();
@@ -188,8 +164,6 @@ export function player(video: HTMLVideoElement, setStage: (stage: Stage) => void
     video.poster = base + ".jpg";
     progress(null);
     if (reduce.matches) {
-      video.muted = true;
-      if (!audio) setMuted(true);
       display("poster");
       return;
     }
@@ -211,9 +185,8 @@ export function player(video: HTMLVideoElement, setStage: (stage: Stage) => void
   }
 
   video.playsInline = true;
-  video.defaultMuted = phone || upright.matches;
-  video.muted = video.defaultMuted;
-  setMuted(video.muted);
+  video.defaultMuted = true;
+  video.muted = true;
   if (video.textTracks[0]) video.textTracks[0].mode = "hidden";
   video.addEventListener("loadedmetadata", () => {
     if (position > 0 && position < video.duration) video.currentTime = position;
@@ -226,12 +199,8 @@ export function player(video: HTMLVideoElement, setStage: (stage: Stage) => void
     if (!hidden() && atEnd()) enter();
   }, opts);
   video.addEventListener("waiting", () => {
-    if (ready && !atEnd()) {
-      setWaiting(true);
-      audio?.pause();
-    }
+    if (ready && !atEnd()) setWaiting(true);
   }, opts);
-  video.addEventListener("volumechange", () => { if (!audio) setMuted(video.muted); }, opts);
   video.addEventListener("error", () => { if (video.error) fallback(); }, opts);
   video.addEventListener("pause", () => {
     if (atEnd()) return checkEnd();
@@ -259,23 +228,6 @@ export function player(video: HTMLVideoElement, setStage: (stage: Stage) => void
 
   return {
     backupTime, coverLoaded, buffer, fail,
-    sound() {
-      if (events.signal.aborted || atEnd()) return;
-      if (stage === "loading" && !audio && !video.muted) {
-        video.muted = true;
-        setMuted(true);
-        return;
-      }
-      if (stage === "running" && !audio) {
-        video.muted = !video.muted;
-        setMuted(video.muted);
-        if (video.paused) void play();
-        return;
-      }
-      video.muted = true;
-      audio ??= backupTrack(filmPath + ".m4a", audioClock, setMuted, events.signal);
-      void audio.toggle();
-    },
     stop() {
       events.abort();
       cut?.abort();
