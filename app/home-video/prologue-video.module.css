@@ -141,58 +141,57 @@
   pointer-events: none;
 }
 .retort {
-  --size: clamp(42px, 4vw, 56px);
+  --size: clamp(62px, 5vw, 78px);
   --half: calc(var(--size) / 2);
   --cx: clamp(var(--half), var(--tap-x), 100% - var(--half));
   --cy: clamp(var(--half), var(--tap-y), 100% - var(--half));
-  color: #08080b;
-  font: bold clamp(14px, 1.12vw, 17px)/1.15 "Courier New", monospace;
-  letter-spacing: -.04em;
 }
-.retort img {
+.dancer, .lettering {
   position: absolute;
+  overflow: hidden;
+  filter: drop-shadow(1px 2px 1px #000b);
+}
+.dancer {
   left: var(--cx);
   top: var(--cy);
   translate: -50% -50%;
   width: var(--size);
   height: var(--size);
-  object-fit: contain;
-  image-rendering: pixelated;
-  filter: drop-shadow(2px 2px 0 #000);
+}
+.dancer[data-eyes] {
+  /* The raised hands in the next row extend into this gutter. */
+  clip-path: inset(0 0 8%);
+}
+.retort img {
+  display: block;
+  max-width: none;
+  width: 100%;
+  height: auto;
+}
+.dancer img {
+  width: 300%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dancer img { animation: chatter 440ms step-end infinite; }
+}
+@keyframes chatter {
+  0%, 100% { translate: 0; }
+  25%, 75% { translate: -33.333333%; }
+  50% { translate: -66.666667%; }
 }
 
-/* Pin the tail to the sprite. Only the text slides sideways at an edge. */
-.retort > span {
-  position: absolute;
-  top: calc(var(--cy) - var(--half) - 9px);
+/* The character stays under the finger. Only its caption shifts at edges. */
+.lettering {
+  top: calc(var(--cy) - var(--half));
   left: 0;
-  width: max-content;
-  max-width: calc(100% - 20px);
-  --left: max(10px, env(safe-area-inset-left));
-  --right: max(10px, env(safe-area-inset-right));
+  width: min(clamp(192px, 16vw, 238px), 92%);
+  aspect-ratio: 100 / 18;
+  --left: max(8px, env(safe-area-inset-left));
+  --right: max(8px, env(safe-area-inset-right));
   --offset: clamp(var(--left), var(--tap-x) - 50%, 100vw - 100% - var(--right));
   translate: var(--offset) -100%;
-  padding: .36em .55em;
-  background: #efff52;
-  outline: 2px solid #08080b;
-  box-shadow: 3px 4px 0 #08080b;
 }
-.retort::after {
-  content: "";
-  position: absolute;
-  left: var(--cx);
-  top: calc(var(--cy) - var(--half) - 10px);
-  translate: -50% 0;
-  width: 12px;
-  height: 8px;
-  background: #efff52;
-  clip-path: polygon(0 0, 100% 0, 100% 50%, 66% 50%, 66% 100%, 33% 100%, 33% 50%, 0 50%);
-}
-.retort[data-below] > span {
-  top: calc(var(--cy) + var(--half) + 9px);
+.retort[data-below] .lettering {
+  top: calc(var(--cy) + var(--half));
   translate: var(--offset) 0;
-}
-.retort[data-below]::after {
-  top: calc(var(--cy) + var(--half) + 2px);
-  rotate: 180deg;
 }

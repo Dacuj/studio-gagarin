@@ -18,6 +18,10 @@ for (const suffix of ["-silent.mp4", ".jpg", "-mobile-light-silent.mp4", "-mobil
   const file = await stat("public/media/prologue/" + name);
   if (!file.isFile() || !file.size) throw new Error("Missing film material " + name);
 }
+for (const name of ["modem-dancers.webp", "modem-type.webp"]) {
+  const file = await stat("public/media/prologue/" + name);
+  if (!file.isFile() || !file.size) throw new Error("Missing tap reaction " + name);
+}
 for (const guest of ["siro", "leda", "nino"]) {
   const cover = await stat(`public/media/conversations/${guest}-print.webp`);
   if (!cover.isFile() || !cover.size) throw new Error("Missing print for " + guest);

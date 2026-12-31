@@ -37,15 +37,17 @@ function Loading({progress}: {progress: number | null}) {
   </div>;
 }
 
-// Tiny archived GIFs from the feed. A tap only changes the aside, never
-// the playback clock, the loading state or the transition into the site.
+// Each row pairs three poses with one line of raster lettering. The two
+// generated sheets have uneven gutters, so store the row tops separately.
+const dancers = "/media/prologue/modem-dancers.webp";
+const lettering = "/media/prologue/modem-type.webp";
 const replies = [
-  ["pile8.gif", "no skips, baby."],
-  ["eyes1.gif", "ten seconds too long?"],
-  ["pile9.gif", "dopamine can wait."],
-  ["stash3.gif", "i get paid per tap."],
-  ["shop2.gif", "skip request denied."],
-] as const;
+  { line: "NO SKIPS, BABY!",    poseY: "0%",     typeY: "3.6%" },
+  { line: "10 SECONDS TOO LONG?", poseY: "20%",  typeY: "23.5%", eyes: true },
+  { line: "dopamine can wait",  poseY: "38.7%",  typeY: "42%" },
+  { line: "I GET PAID PER TAP", poseY: "59.7%",  typeY: "59.5%" },
+  { line: "SKIP DENIED",        poseY: "80%",    typeY: "79%" },
+];
 
 type Tap = {x: number; y: number; attempt: number};
 
@@ -57,14 +59,15 @@ function Retort({x, y, attempt}: Tap) {
   }, []);
 
   if (!visible) return null;
-  const [gif, line] = replies[(attempt - 1) % replies.length];
+  const {line, poseY, typeY, eyes} = replies[(attempt - 1) % replies.length];
   return <span className={s.retort} data-below={y < 114 || undefined}
     style={{"--tap-x": x + "px", "--tap-y": y + "px"} as CSSProperties}>
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcSet="/media/players/00.png" />
-      <img src={"/media/ritagli/" + gif} alt="" draggable={false} width={48} height={48} />
-    </picture>
-    <span>{line}</span>
+    <span className={s.dancer} data-eyes={eyes}>
+      <img src={dancers} alt="" draggable={false} style={{transform: `translateY(-${poseY})`}} />
+    </span>
+    <span className={s.lettering}>
+      <img src={lettering} alt={line} draggable={false} style={{transform: `translateY(-${typeY})`}} />
+    </span>
   </span>;
 }
 
@@ -199,6 +202,10 @@ function Screening({retry}: {retry: () => void}) {
           </figcaption>
         </figure>
       </div>
+      {!waiting && stage !== "failed" && <>
+        <img hidden alt="" src={dancers} fetchPriority="low" decoding="async" />
+        <img hidden alt="" src={lettering} fetchPriority="low" decoding="async" />
+      </>}
       <div role="status" lang="en" aria-atomic="true" className={s.aside}>
         {tap && !waiting && stage !== "failed" && <Retort key={tap.attempt} {...tap} />}
       </div>
