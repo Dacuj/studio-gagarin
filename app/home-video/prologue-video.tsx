@@ -120,7 +120,7 @@ function Screening({retry}: {retry: () => void}) {
 
   useEffect(() => {
     if (!tap) return;
-    const timeout = window.setTimeout(() => setTap(null), 800);
+    const timeout = window.setTimeout(() => setTap(null), 500);
     return () => clearTimeout(timeout);
   }, [tap]);
 
