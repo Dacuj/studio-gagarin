@@ -1,7 +1,8 @@
-import type { CSSProperties, Ref } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 import { articlePath, interviews, type Interview } from "./contents";
 import { Players, Speaker } from "./players";
 import { ReelChat, useChat } from "./comments";
+import { Montage } from "./ritagli";
 import s from "./journal.module.css";
 
 function Line({ story, index }: { story: Interview; index: number }) {
@@ -61,7 +62,11 @@ function Feed() {
   </ol>;
 }
 
-function Reel({story, index, active}: {story: Interview; index: number; active: boolean}) {
+type FeedOptions = {current: number; entry: ReactNode};
+
+function Reel({story, index, active, entry}: {
+  story: Interview; index: number; active: boolean; entry: ReactNode
+}) {
   const {recent, cursor} = useChat(story, active);
   return <li data-reel={story.guest} style={{"--slot": index} as CSSProperties}
     aria-current={active ? "true" : undefined}>
@@ -69,18 +74,20 @@ function Reel({story, index, active}: {story: Interview; index: number; active: 
       <div className={s.stage}>
         <Cover story={story} priority={index < 2} />
       </div>
+      {active && entry}
       {active && <Players story={story} recent={recent} />}
     </a>
     {active && <ReelChat story={story} recent={recent} cursor={cursor} />}
   </li>;
 }
 
-export function HomeFeed({current}: {current: number}) {
+export function HomeFeed({current, entry}: FeedOptions) {
   return <nav className={s.home} aria-labelledby="section">
+    {current >= 0 && <Montage post={current} />}
     <h1 id="section" lang="en">blank generation</h1>
     <ol className={s.reels}>
       {interviews.map((story, i) =>
-        <Reel key={story.id} story={story} index={i} active={current === i} />
+        <Reel key={story.id} story={story} index={i} active={current === i} entry={entry} />
       )}
     </ol>
   </nav>;

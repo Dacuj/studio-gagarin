@@ -1,4 +1,4 @@
-import { stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 for (const name of ["eye", "rabbit", "grin", "mouth", "eyes", "blast", "pacifier", "bomb"]) {
   const file = await stat("public/media/chat/" + name + ".svg");
   if (!file.isFile() || !file.size) throw new Error("Missing chat emote " + name);
@@ -44,4 +44,13 @@ for (let second = 0; second < 10; second++) {
 for (const name of ["09-spleen-aholic-acid-preview.png", "spleen-poster-sd15-v3-subtitle.jpg", "algorithmic-resistance-v11-abstract-1920.png"]) {
   const file = await stat("public/media/maxxing/" + name);
   if (!file.isFile() || !file.size) throw new Error("Missing I Love Maxxing artwork " + name);
+}
+
+// The randomized collage uses names from its image pools rather than HTML links.
+const collage = await readFile("app/directory/ritagli.tsx", "utf8");
+const cutouts = [...collage.matchAll(/"([\w-]+\.(?:png|gif|jpg))"/g)];
+if (!cutouts.length) throw new Error("Missing collage image pools");
+for (const [, name] of cutouts) {
+  const file = await stat("public/media/ritagli/" + name);
+  if (!file.isFile() || !file.size) throw new Error("Missing collage image " + name);
 }

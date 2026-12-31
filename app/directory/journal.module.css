@@ -59,12 +59,14 @@
   opacity: clamp(0, 1 - var(--open) * 2.4, 1);
 }
 .reels li {
+  pointer-events: none;
   height: var(--reel-height);
   scroll-snap-align: start;
   scroll-snap-stop: always;
   position: relative;
 }
 .window {
+  pointer-events: auto;
   display: block;
   width: calc(var(--print-width) * var(--open) + var(--post-width) * var(--still));
   margin: auto;
@@ -330,4 +332,91 @@
 }
 @media (max-height: 540px) {
   .home { --pitch: calc(var(--shot) + .55rem); }
+}
+
+/* Shorten the actual snap pitch. The final spacer keeps the last image
+   centred without changing how far the portrait travels. */
+[data-home-feed] .home {
+  --reel-height: calc(100dvh - var(--pinned) - var(--print-top) - var(--peek));
+}
+[data-home-feed] .reels::after {
+  content: "";
+  display: block;
+  height: calc(var(--print-top) + var(--peek));
+}
+/* Keep the original cover, its lettering and the neighbour strips above the collage. */
+[data-home-feed] .home [data-reel] > .window {
+  position: relative;
+  z-index: 2;
+}
+.home [aria-current] [data-players] { z-index: 2; }
+.home [data-reel-chat] { z-index: 2; }
+[data-home-feed] [data-reel-chat] {
+  max-height: min(6em, var(--print-top) + 1.4em - var(--peek) - 5px - env(safe-area-inset-bottom));
+}
+@media (min-width:761px) and (min-height:541px) {
+  [data-home-feed] [data-reel-chat] {
+    max-height: clamp(3em, var(--print-top) + 1.4em - var(--peek) - 5px, 6em);
+  }
+}
+
+@media (max-width:760px) and (orientation:portrait), (min-height:820px) and (max-aspect-ratio:4/5) {
+  [data-home-feed] [data-reel-chat] {
+    font-size:clamp(13px,3.5vw,17px);
+    width:calc(100% - 2 * var(--chat-inset));
+  }
+}
+
+@media (min-width:761px) and (min-aspect-ratio:4/5) and (min-height:541px) {
+  [data-home-feed] .home [data-players] { translate:0 -16%; }
+}
+[data-home-feed] .home [data-player]:not([data-talking]) { opacity:.84; }
+@media (max-width:760px) and (orientation:portrait) and (max-height:680px) {
+  [data-home-feed] [data-reel-chat] { font-size:12px; }
+}
+
+/* Do not leave a sliver of the oldest comment above the stack. */
+@supports (height:round(down,2em,1em)) {
+  @media (min-width:761px) and (min-height:541px) {
+    [data-home-feed] [data-reel-chat] {
+      max-height: round(down,clamp(3em, var(--print-top) + 1.4em - var(--peek) - 5px, 6em),1.5em);
+    }
+  }
+}
+
+/* Darken only the lines of the transcript, keeping the raster posters visible. */
+[data-home-feed] [data-reel-chat] {
+  mask-image: none;
+}
+[data-home-feed] [data-reel-chat] p {
+  width: fit-content;
+  padding: 0 .45em 0 .2em;
+  background: #07060cc9;
+  text-shadow: 0 1px 2px #000;
+}
+[data-home-feed] [data-reel-chat] b img {
+  width: 1.18em;
+  height: 1.18em;
+  vertical-align: -.2em;
+}
+[data-home-feed] [data-player] {
+  filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 3px #000);
+}
+@media (max-width:760px) and (orientation:portrait), (min-height:820px) and (max-aspect-ratio:4/5) {
+  [data-home-feed] .home [data-reel-chat] {
+    top: calc(var(--print-top) + 1.25 * var(--print-width) + .5em);
+    --row: 1.52em;
+    line-height: var(--row);
+    max-height: calc(4 * var(--row));
+    max-height: round(down, min(4 * var(--row), var(--print-top) - .55em - var(--peek) - env(safe-area-inset-bottom)), var(--row));
+  }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  [data-home-feed] .home [data-reel-chat] {
+    font-size: 12px;
+    line-height: 1.52;
+    top: calc(var(--print-top) + 1.25 * var(--print-width) - 2.95em);
+    width: calc(50% - var(--print-width) / 2 - 1rem);
+    max-height: 3.04em;
+  }
 }

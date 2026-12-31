@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { articlePath, interviews, prints, printPath, type PrintSlug } from "./contents";
 import { HomeFeed, Journal } from "./journal";
+import { useEntry } from "./ritagli";
 import { Product } from "./product";
 import { Casting } from "./casting";
 import { arrivalMs, bareFace, stillFace, usePortrait } from "./portrait";
@@ -49,6 +50,8 @@ function Directory({initial, arriving = false}: {initial: View} & Intro) {
   const viewport = useRef<HTMLDivElement>(null);
   const paging = useRef<ReturnType<typeof bindPaging> | null>(null);
   const travel = useRef<HTMLDivElement>(null);
+
+  const entry = useEntry(home ? interviews[reel]?.guest : undefined);
 
   // One native gesture drives both the portrait and the covers. Each
   // snap area stays the same size even as the photos expand inside it.
@@ -191,6 +194,13 @@ function Directory({initial, arriving = false}: {initial: View} & Intro) {
     const dest = pageAt(link.pathname);
     if (dest === undefined) return;
     event.preventDefault();
+    const strip = link.closest<HTMLElement>("[data-reel]");
+    if (home && reel >= 0 && strip && !strip.hasAttribute("aria-current") && event.detail) {
+      // The visible strip is a shortcut to its slide, never a surprise page change.
+      const which = interviews.findIndex(item => item.guest === strip.dataset.reel);
+      if (which >= 0) paging.current?.step(which - reel);
+      return;
+    }
     if ((manifesto || saved) && link.hasAttribute("data-close") && history.state?.fromFeed) {
       history.back();
       return;
@@ -249,7 +259,7 @@ function Directory({initial, arriving = false}: {initial: View} & Intro) {
       </header>
       {home && <>
         <div className={s.travel} ref={travel} aria-hidden="true" />
-        <HomeFeed current={reel} />
+        <HomeFeed current={reel} entry={entry} />
         <div role="group" aria-label="Scorri le conversazioni" className={s.pager}>
           {[-1, 1].map(by => {
             const up = by < 0;
