@@ -39,12 +39,9 @@ function Loading({progress}: {progress: number | null}) {
 
 // A tap always decodes one complete GIF, with no sheet or crop for WebKit to clip.
 const replies = [
-  { name: "no-skips", label: "NO SKIPS", width: 153, height: 43 },
-  { name: "dopamine", label: "dopamine can wait", width: 204, height: 50 },
-  { name: "ten-sec", label: "10 sec too long?", width: 92, height: 92 },
-  { name: "skip-exe", label: "C:\\>skip. Access denied.", width: 170, height: 48 },
-  { name: "nice-try", label: "NICE TRY!", width: 148, height: 46 },
-  { name: "per-tap", label: "I GET PAID PER TAP", width: 154, height: 54 },
+  { name: "no-skips-red", label: "NO SKIPS", width: 153, height: 43 },
+  { name: "ten-sec-grin", label: "10 sec too long?", width: 92, height: 92 },
+  { name: "dopamine-fire", label: "DOPAMINE CAN WAIT", width: 214, height: 44 },
 ];
 const reactionPath = "/media/prologue/reactions/";
 type Tap = {x: number; y: number; reply: typeof replies[number]};
