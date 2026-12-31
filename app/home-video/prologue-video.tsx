@@ -37,38 +37,25 @@ function Loading({progress}: {progress: number | null}) {
   </div>;
 }
 
-// Each row pairs three poses with one line of raster lettering. The two
-// generated sheets have uneven gutters, so store the row tops separately.
-const dancers = "/media/prologue/modem-dancers.webp";
-const lettering = "/media/prologue/modem-type.webp";
+// A tap always decodes one complete GIF, with no sheet or crop for WebKit to clip.
 const replies = [
-  { line: "NO SKIPS, BABY!",    poseY: "0%",     typeY: "3.6%" },
-  { line: "10 SECONDS TOO LONG?", poseY: "20%",  typeY: "23.5%", eyes: true },
-  { line: "dopamine can wait",  poseY: "38.7%",  typeY: "42%" },
-  { line: "I GET PAID PER TAP", poseY: "59.7%",  typeY: "59.5%" },
-  { line: "SKIP DENIED",        poseY: "80%",    typeY: "79%" },
+  { name: "no-skips", label: "NO SKIPS", width: 153, height: 43 },
+  { name: "dopamine", label: "dopamine can wait", width: 204, height: 50 },
+  { name: "ten-sec", label: "10 sec too long?", width: 92, height: 92 },
+  { name: "skip-exe", label: "C:\\>skip. Access denied.", width: 170, height: 48 },
+  { name: "nice-try", label: "NICE TRY!", width: 148, height: 46 },
+  { name: "per-tap", label: "I GET PAID PER TAP", width: 154, height: 54 },
 ];
+const reactionPath = "/media/prologue/reactions/";
+type Tap = {x: number; y: number; reply: typeof replies[number]};
 
-type Tap = {x: number; y: number; attempt: number};
-
-function Retort({x, y, attempt}: Tap) {
-  const [visible, setVisible] = useState(true);
-  useEffect(() => {
-    const timeout = window.setTimeout(() => setVisible(false), 1600);
-    return () => clearTimeout(timeout);
-  }, []);
-
-  if (!visible) return null;
-  const {line, poseY, typeY, eyes} = replies[(attempt - 1) % replies.length];
-  return <span className={s.retort} data-below={y < 114 || undefined}
-    style={{"--tap-x": x + "px", "--tap-y": y + "px"} as CSSProperties}>
-    <span className={s.dancer} data-eyes={eyes}>
-      <img src={dancers} alt="" draggable={false} style={{transform: `translateY(-${poseY})`}} />
-    </span>
-    <span className={s.lettering}>
-      <img src={lettering} alt={line} draggable={false} style={{transform: `translateY(-${typeY})`}} />
-    </span>
-  </span>;
+function Retort({x, y, reply: {name, label, width, height}}: Tap) {
+  return <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcSet={reactionPath + name + "-still.gif"} />
+    <img className={s.retort} src={reactionPath + name + ".gif"} alt={label}
+      width={width} height={height} draggable={false}
+      style={{"--x": x + "px", "--y": y + "px", "--w": width + "px", "--h": height + "px"} as CSSProperties} />
+  </picture>;
 }
 
 function Screening({retry}: {retry: () => void}) {
@@ -80,6 +67,7 @@ function Screening({retry}: {retry: () => void}) {
   const [progress, setProgress] = useState<number | null>(null);
   const [backup, setBackup] = useState("");
   const [tap, setTap] = useState<Tap | null>(null);
+  const nextReply = useRef(0);
   const [stage, setStage] = useState<Stage>("loading");
   const controls = useRef<ReturnType<typeof player> | null>(null);
   const entering = useRef(false);
@@ -133,6 +121,22 @@ function Screening({retry}: {retry: () => void}) {
     };
   }, [stage, entered]);
 
+  useEffect(() => {
+    if (!tap) return;
+    const timeout = window.setTimeout(() => setTap(null), 1600);
+    return () => clearTimeout(timeout);
+  }, [tap]);
+
+  useEffect(() => {
+    if (waiting || entered || stage === "failed") return;
+    const suffix = matchMedia("(prefers-reduced-motion: reduce)").matches ? "-still.gif" : ".gif";
+    for (const {name} of replies) {
+      const image = new Image();
+      image.fetchPriority = "low";
+      image.src = reactionPath + name + suffix;
+    }
+  }, [waiting, entered, stage]);
+
   // Warm the two matching front views during playback. Let the much
   // larger rotating WebP wait for the movie to start.
   useEffect(() => {
@@ -176,7 +180,8 @@ function Screening({retry}: {retry: () => void}) {
       <div className={s.screen} onPointerDown={event => {
         if (!event.isPrimary || event.button !== 0 || waiting || stage === "failed" || entering.current) return;
         const {clientX: x, clientY: y} = event;
-        setTap(last => ({x, y, attempt: (last?.attempt ?? 0) + 1}));
+        setTap({x, y, reply: replies[nextReply.current]});
+        nextReply.current = (nextReply.current + 1) % replies.length;
       }}>
         <figure className={s.film}>
           <video id="studio-gagarin" ref={film} className={s.video}
@@ -202,12 +207,8 @@ function Screening({retry}: {retry: () => void}) {
           </figcaption>
         </figure>
       </div>
-      {!waiting && stage !== "failed" && <>
-        <img hidden alt="" src={dancers} fetchPriority="low" decoding="async" />
-        <img hidden alt="" src={lettering} fetchPriority="low" decoding="async" />
-      </>}
       <div role="status" lang="en" aria-atomic="true" className={s.aside}>
-        {tap && !waiting && stage !== "failed" && <Retort key={tap.attempt} {...tap} />}
+        {tap && !waiting && stage !== "failed" && <Retort key={tap.reply.name} {...tap} />}
       </div>
       {waiting && <Loading progress={progress} />}
       {stage === "failed" && <div className={s.error} role="alert">

@@ -135,63 +135,21 @@
   .console img, .meter[data-indeterminate]::after { animation: none; }
 }
 
-.aside, .retort {
+.aside {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 .retort {
-  --size: clamp(62px, 5vw, 78px);
-  --half: calc(var(--size) / 2);
-  --cx: clamp(var(--half), var(--tap-x), 100% - var(--half));
-  --cy: clamp(var(--half), var(--tap-y), 100% - var(--half));
-}
-.dancer, .lettering {
   position: absolute;
-  overflow: hidden;
-  filter: drop-shadow(1px 2px 1px #000b);
-}
-.dancer {
-  left: var(--cx);
-  top: var(--cy);
-  translate: -50% -50%;
-  width: var(--size);
-  height: var(--size);
-}
-.dancer[data-eyes] {
-  /* The raised hands in the next row extend into this gutter. */
-  clip-path: inset(0 0 8%);
-}
-.retort img {
-  display: block;
-  max-width: none;
-  width: 100%;
-  height: auto;
-}
-.dancer img {
-  width: 300%;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .dancer img { animation: chatter 440ms step-end infinite; }
-}
-@keyframes chatter {
-  0%, 100% { translate: 0; }
-  25%, 75% { translate: -33.333333%; }
-  50% { translate: -66.666667%; }
-}
-
-/* The character stays under the finger. Only its caption shifts at edges. */
-.lettering {
-  top: calc(var(--cy) - var(--half));
-  left: 0;
-  width: min(clamp(192px, 16vw, 238px), 92%);
-  aspect-ratio: 100 / 18;
-  --left: max(8px, env(safe-area-inset-left));
-  --right: max(8px, env(safe-area-inset-right));
-  --offset: clamp(var(--left), var(--tap-x) - 50%, 100vw - 100% - var(--right));
-  translate: var(--offset) -100%;
-}
-.retort[data-below] .lettering {
-  top: calc(var(--cy) + var(--half));
-  translate: var(--offset) 0;
+  /* Anchor the whole GIF at the tap, moving it only at the screen edges. */
+  left: clamp(max(4px, env(safe-area-inset-left)), var(--x) - var(--w) / 2,
+    100% - var(--w) - max(4px, env(safe-area-inset-right)));
+  top: clamp(max(4px, env(safe-area-inset-top)), var(--y) - var(--h) / 2,
+    100% - var(--h) - max(4px, env(safe-area-inset-bottom)));
+  width: var(--w);
+  height: var(--h);
+  max-width: calc(100% - 8px);
+  object-fit: contain;
+  image-rendering: pixelated;
 }

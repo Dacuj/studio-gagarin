@@ -18,9 +18,14 @@ for (const suffix of ["-silent.mp4", ".jpg", "-mobile-light-silent.mp4", "-mobil
   const file = await stat("public/media/prologue/" + name);
   if (!file.isFile() || !file.size) throw new Error("Missing film material " + name);
 }
-for (const name of ["modem-dancers.webp", "modem-type.webp"]) {
-  const file = await stat("public/media/prologue/" + name);
-  if (!file.isFile() || !file.size) throw new Error("Missing tap reaction " + name);
+const prologue = await readFile("app/home-video/prologue-video.tsx", "utf8");
+const replies = [...prologue.matchAll(/\{ name: "([\w-]+)", label:/g)];
+if (!replies.length) throw new Error("Missing tap replies");
+for (const [, name] of replies) {
+  for (const suffix of [".gif", "-still.gif"]) {
+    const file = await stat("public/media/prologue/reactions/" + name + suffix);
+    if (!file.isFile() || !file.size) throw new Error("Missing tap reaction " + name + suffix);
+  }
 }
 for (const guest of ["siro", "leda", "nino"]) {
   const cover = await stat(`public/media/conversations/${guest}-print.webp`);
