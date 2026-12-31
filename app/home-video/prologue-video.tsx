@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { filmPath, player, type Stage } from "./player";
 import { backupFrames } from "./backup-frames";
 import { Label } from "../directory/players";
@@ -37,6 +37,37 @@ function Loading({progress}: {progress: number | null}) {
   </div>;
 }
 
+// Tiny archived GIFs from the feed. A tap only changes the aside, never
+// the playback clock, the loading state or the transition into the site.
+const replies = [
+  ["pile8.gif", "no skips, baby."],
+  ["eyes1.gif", "ten seconds too long?"],
+  ["pile9.gif", "dopamine can wait."],
+  ["stash3.gif", "i get paid per tap."],
+  ["shop2.gif", "skip request denied."],
+] as const;
+
+type Tap = {x: number; y: number; attempt: number};
+
+function Retort({x, y, attempt}: Tap) {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setVisible(false), 1600);
+    return () => clearTimeout(timeout);
+  }, []);
+
+  if (!visible) return null;
+  const [gif, line] = replies[(attempt - 1) % replies.length];
+  return <span className={s.retort} data-below={y < 114 || undefined}
+    style={{"--tap-x": x + "px", "--tap-y": y + "px"} as CSSProperties}>
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcSet="/media/players/00.png" />
+      <img src={"/media/ritagli/" + gif} alt="" draggable={false} width={48} height={48} />
+    </picture>
+    <span>{line}</span>
+  </span>;
+}
+
 function Screening({retry}: {retry: () => void}) {
   const film = useRef<HTMLVideoElement>(null);
   const frames = useRef<HTMLCanvasElement>(null);
@@ -45,6 +76,7 @@ function Screening({retry}: {retry: () => void}) {
   const [waiting, setWaiting] = useState(true);
   const [progress, setProgress] = useState<number | null>(null);
   const [backup, setBackup] = useState("");
+  const [tap, setTap] = useState<Tap | null>(null);
   const [stage, setStage] = useState<Stage>("loading");
   const controls = useRef<ReturnType<typeof player> | null>(null);
   const entering = useRef(false);
@@ -138,7 +170,11 @@ function Screening({retry}: {retry: () => void}) {
     {!entered && <section id="story" className={s.stage}
       aria-label="Studio Gagarin. Il film contiene lampi e rapidi cambi di colore."
       onContextMenu={event => event.preventDefault()}>
-      <div className={s.screen}>
+      <div className={s.screen} onPointerDown={event => {
+        if (!event.isPrimary || event.button !== 0 || waiting || stage === "failed" || entering.current) return;
+        const {clientX: x, clientY: y} = event;
+        setTap(last => ({x, y, attempt: (last?.attempt ?? 0) + 1}));
+      }}>
         <figure className={s.film}>
           <video id="studio-gagarin" ref={film} className={s.video}
             width={1620} height={1080} playsInline muted preload="auto" draggable={false}
@@ -162,6 +198,9 @@ function Screening({retry}: {retry: () => void}) {
             What else matters ? Studio Gagarin. Prologue for a disconnected youth. GA GA GA GA GA…
           </figcaption>
         </figure>
+      </div>
+      <div role="status" lang="en" aria-atomic="true" className={s.aside}>
+        {tap && !waiting && stage !== "failed" && <Retort key={tap.attempt} {...tap} />}
       </div>
       {waiting && <Loading progress={progress} />}
       {stage === "failed" && <div className={s.error} role="alert">
